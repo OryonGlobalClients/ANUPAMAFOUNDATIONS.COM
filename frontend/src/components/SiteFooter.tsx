@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import QRCode from "qrcode";
 import { apiFetch } from "@/lib/api";
 import {
   CheckCircle2,
@@ -23,19 +22,8 @@ export function SiteFooter() {
   const [statusMsg, setStatusMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
   );
-  const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
-  const upiId = import.meta.env.VITE_FOUNDATION_UPI_ID || "anupamafoundation@sbi";
   const upiName = import.meta.env.VITE_FOUNDATION_UPI_NAME || "Anupama Foundation";
-
-  useEffect(() => {
-    const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(
-      upiName
-    )}&cu=INR`;
-    QRCode.toDataURL(upiUri, { width: 140, margin: 1 })
-      .then(setQrDataUrl)
-      .catch(() => {});
-  }, [upiId, upiName]);
 
   async function handleSubscribe(e: React.FormEvent) {
     e.preventDefault();
@@ -150,19 +138,19 @@ export function SiteFooter() {
                 nurture self-reliant rural communities.
               </p>
               <p>
-                Saheed Nagar, Bhubaneswar, Khordha, Odisha – 751007
+                ANUPAMA FOUNDATION, Pipili, Siriapur, Block Chaka, Pipili, Puri - 752104, Odisha
               </p>
               <p className="font-semibold text-white">
                 Helpline –{" "}
-                <a href="tel:+919878543210" className="hover:underline">
-                  +91 98785 43210
+                <a href="tel:+919937500564" className="hover:underline">
+                  +91 99375 00564
                 </a>
                 <br />
                 <a
-                  href="mailto:contact@anupamafoundation.org"
+                  href="mailto:info@anupamafoundations.com"
                   className="font-normal text-white/90 hover:text-white break-all"
                 >
-                  contact@anupamafoundation.org
+                  info@anupamafoundations.com
                 </a>
               </p>
               <p className="text-[11px] text-white/70">
@@ -215,33 +203,22 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Column 3: Donate Us (QR + Payment Details) */}
+          {/* Column 3: Donate Us (Coming Soon Notice) */}
           <div className="lg:col-span-2 space-y-3">
             <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#FCE4E4]">
               <Gift className="w-4 h-4" />
               <span>Donate Us</span>
             </h4>
-            <div className="bg-white rounded-xl p-2.5 w-32 shadow-sm text-center">
-              {qrDataUrl ? (
-                <img
-                  src={qrDataUrl}
-                  alt="Anupama Foundation UPI Donation QR"
-                  className="w-28 h-28 mx-auto"
-                />
-              ) : (
-                <div className="w-28 h-28 bg-[#F7F6F5] rounded" />
-              )}
-              <div className="text-[9px] font-semibold text-[#650F13] mt-1 truncate">
-                {upiId}
-              </div>
+            <div className="bg-white/10 border border-white/20 rounded-xl p-3.5 shadow-sm space-y-2">
+              <span className="inline-block bg-[#FCE4E4] text-[#650F13] text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                Available Soon
+              </span>
+              <p className="text-[11.5px] text-white/90 leading-relaxed">
+                Online &amp; UPI donations will be available soon, as our official foundation bank
+                account is currently being set up.
+              </p>
             </div>
-            <p className="text-[11px] font-semibold text-[#FCE4E4]">
-              Scan Here | UPI Payments
-            </p>
             <div className="space-y-1 text-[11px] text-white/85">
-              <div>
-                <strong className="text-white">UPI ID</strong> – {upiId}
-              </div>
               <div>
                 <strong className="text-white">Trust Reg.</strong> – #10672629
               </div>
@@ -261,16 +238,16 @@ export function SiteFooter() {
               <span>Find Us</span>
             </h4>
             <div className="bg-white rounded-xl overflow-hidden shadow-sm border border-white/20">
-              <div className="h-28 w-full bg-[#EFECE9]">
+              <div className="h-32 w-full bg-[#EFECE9]">
                 <iframe
                   title="Anupama Foundation Office Map"
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=85.81%2C20.27%2C85.87%2C20.31&layer=mapnik&marker=20.2906%2C85.8436"
+                  src="https://maps.google.com/maps?q=Pipili,Siriapur,Puri,Odisha,752104&t=&z=14&ie=UTF8&iwloc=&output=embed"
                   className="w-full h-full border-0"
                   loading="lazy"
                 />
               </div>
               <a
-                href="https://maps.google.com/?q=Saheed+Nagar+Bhubaneswar+Odisha+751007"
+                href="https://maps.google.com/?q=Pipili+Siriapur+Puri+Odisha+752104"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-1 py-2 px-2 text-[11px] font-semibold text-[#171717] hover:text-[#B52C2C] bg-white transition-colors"

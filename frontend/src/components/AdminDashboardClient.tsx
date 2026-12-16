@@ -261,7 +261,7 @@ export function AdminDashboardClient() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F6F5] flex items-center justify-center text-sm text-[#666666]">
+      <div className="min-h-screen bg-transparent flex items-center justify-center text-sm text-[#666666]">
         Loading Management Console...
       </div>
     );
@@ -269,7 +269,7 @@ export function AdminDashboardClient() {
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-[#F7F6F5] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-transparent flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl border border-[#E5E5E5] shadow-md max-w-md w-full p-8 space-y-6">
           <div className="flex flex-col items-center text-center space-y-2">
             <BrandLogo subtitle="MANAGEMENT SYSTEM" />
@@ -340,7 +340,7 @@ export function AdminDashboardClient() {
   const q = globalSearch.toLowerCase().trim();
 
   return (
-    <div className="min-h-screen bg-[#F7F6F5] flex">
+    <div className="min-h-screen bg-transparent flex">
       {/* Left White Sidebar */}
       <aside
         className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#E5E5E5] flex flex-col justify-between transition-transform ${

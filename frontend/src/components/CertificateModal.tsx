@@ -107,11 +107,11 @@ export function CertificateModal({
 
               <div className="pt-4 flex items-center justify-between text-left text-xs text-[#666666]">
                 <div>
-                  <div className="font-bold text-[#650F13]">Anupama Devi</div>
+                  <div className="font-bold text-[#650F13]">Jyoti Ranjan Swain</div>
                   <div>Founder &amp; Chairperson</div>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold text-[#650F13]">Dr. Rajesh Mohanty</div>
+                  <div className="font-bold text-[#650F13]">Anupama Parida</div>
                   <div>Executive Director</div>
                 </div>
               </div>

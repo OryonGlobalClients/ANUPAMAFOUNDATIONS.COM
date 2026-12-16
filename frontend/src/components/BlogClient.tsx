@@ -77,7 +77,7 @@ export function BlogClient({ initialBlogs }: { initialBlogs: BlogItem[] }) {
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Maroon-Gradient Split Hero */}
       <section className="relative h-[290px] sm:h-[320px] w-full overflow-hidden">
         <img

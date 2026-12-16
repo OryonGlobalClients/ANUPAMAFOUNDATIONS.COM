@@ -114,7 +114,7 @@ export function VolunteerClient() {
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-10 space-y-12">
         {/* Centered Header & Wide Volunteer Banner */}
         <section className="text-center space-y-4">

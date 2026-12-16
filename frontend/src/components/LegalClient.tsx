@@ -21,8 +21,8 @@ MCA CSR-1 Approval: GG23628
 NGO Darpan Unique ID: OR/2020/0259523
 
 Donations to Anupama Foundation are eligible for 50% tax deduction under Section 80G of the Income Tax Act, 1961.
-Registered Office: Saheed Nagar, Bhubaneswar, Odisha 751007
-Email: legal@anupamafoundation.org
+Registered Office: ANUPAMA FOUNDATION, Pipili, Siriapur, Block Chaka, Pipili, Puri - 752104, Odisha
+Email: info@anupamafoundations.com
 `;
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -34,7 +34,7 @@ Email: legal@anupamafoundation.org
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       <section className="bg-[#650F13] text-white py-12">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 text-center space-y-3">
           <div className="text-xs sm:text-sm text-white/75 flex items-center justify-center gap-2">
@@ -144,7 +144,7 @@ Email: legal@anupamafoundation.org
             <p className="text-sm text-[#444444] leading-relaxed">
               Donations made voluntarily toward charitable causes are generally non-refundable.
               However, in the event of an erroneous duplicate transaction or technical error,
-              donors may write to legal@anupamafoundation.org within 7 days of the
+              donors may write to info@anupamafoundations.com within 7 days of the
               transaction with the Razorpay payment reference for a full refund review.
             </p>
           </section>
@@ -155,10 +155,10 @@ Email: legal@anupamafoundation.org
           >
             <h2 className="text-xl font-bold text-[#171717]">Grievance Redressal</h2>
             <p className="text-sm text-[#444444]">
-              Compliance &amp; Grievance Officer: <strong>legal@anupamafoundation.org</strong>
+              Compliance &amp; Grievance Officer: <strong>info@anupamafoundations.com</strong>
             </p>
             <p className="text-xs text-[#666666]">
-              Address: Saheed Nagar, Bhubaneswar, Odisha 751007
+              Address: ANUPAMA FOUNDATION, Pipili, Siriapur, Block Chaka, Pipili, Puri - 752104, Odisha
             </p>
           </section>
         </div>

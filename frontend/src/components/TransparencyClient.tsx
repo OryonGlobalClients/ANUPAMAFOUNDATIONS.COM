@@ -42,7 +42,7 @@ ACTIVE AUDITED PROJECTS: 45+
 STATUTORY COMPLIANCE: 100%
 
 Verified by Anupama Foundation Finance & Audit Committee.
-Contact: contact@anupamafoundation.org | +91 98785 43210
+Contact: info@anupamafoundations.com | +91 99375 00564
 `;
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -54,7 +54,7 @@ Contact: contact@anupamafoundation.org | +91 98785 43210
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Dark Maroon Hero */}
       <section className="bg-[#650F13] text-white py-14">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 text-center space-y-3">

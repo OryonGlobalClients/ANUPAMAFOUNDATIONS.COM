@@ -38,7 +38,7 @@ export function BlogDetailPage() {
 
   return (
     <SiteShell>
-      <article className="bg-[#F7F6F5] py-8 sm:py-12">
+      <article className="bg-transparent py-8 sm:py-12">
         <div className="max-w-[960px] mx-auto px-4 sm:px-6 space-y-8">
           <div className="flex items-center gap-2 text-xs sm:text-sm text-[#666666]">
             <Link to="/" className="hover:text-[#B52C2C]">

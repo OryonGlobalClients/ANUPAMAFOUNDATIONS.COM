@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Mail, Menu, Phone, ShieldCheck, UserCheck, X } from "lucide-react";
+import { ChevronDown, Menu, ShieldCheck, UserCheck, Users, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BrandLogo } from "./BrandLogo";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
+  { label: "About Us", href: "/about", hasDropdown: true },
   { label: "Campaigns", href: "/campaigns" },
   { label: "Events", href: "/events" },
   { label: "Blog", href: "/blog" },
@@ -16,101 +16,186 @@ const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
+const ABOUT_SUBLINKS = [
+  { label: "About Us", href: "/about", icon: null },
+  { label: "Membership", href: "/membership", icon: Users },
+  { label: "Donor Portal", href: "/portal", icon: UserCheck },
+  { label: "80G Tax Exempt", href: "/transparency", icon: ShieldCheck },
+];
+
+function RollingLabel({ label }: { label: string }) {
+  return (
+    <span className="relative inline-flex flex-col overflow-hidden h-[1.35em] leading-[1.35em] align-middle">
+      <span className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
+        {label}
+      </span>
+      <span
+        aria-hidden="true"
+        className="block absolute left-0 top-0 w-full translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 text-[#B52C2C]"
+      >
+        {label}
+      </span>
+    </span>
+  );
+}
+
 export function SiteHeader() {
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    setAboutOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled((window.scrollY || window.pageYOffset || 0) > 12);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
+    if (href === "/about") {
+      return ABOUT_SUBLINKS.some(
+        (sub) => pathname === sub.href || pathname.startsWith(`${sub.href}/`)
+      );
+    }
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
   return (
-    <header className="w-full sticky top-0 z-50 shadow-xs">
-      {/* Top Dark Maroon Utility Bar */}
-      <div className="bg-[#650F13] text-white text-xs">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <a
-              href="tel:+919878543210"
-              className="inline-flex items-center gap-1.5 text-white/95 hover:text-white transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#FCE4E4]" />
-              <span>+91 98785 43210</span>
-            </a>
-            <a
-              href="mailto:contact@anupamafoundation.org"
-              className="inline-flex items-center gap-1.5 text-white/95 hover:text-white transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-[#FCE4E4]" />
-              <span>contact@anupamafoundation.org</span>
-            </a>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              to="/membership"
-              className="hidden sm:inline-flex items-center gap-1 text-white/90 hover:text-white transition-colors font-medium"
-            >
-              Membership
-            </Link>
-            <span className="hidden sm:inline text-white/30">|</span>
-            <Link
-              to="/portal"
-              className="hidden sm:inline-flex items-center gap-1 text-white/90 hover:text-white transition-colors font-medium"
-            >
-              <UserCheck className="w-3.5 h-3.5" />
-              Donor Portal
-            </Link>
-            <Link
-              to="/transparency"
-              className="inline-flex items-center gap-1.5 bg-white text-[#650F13] font-semibold px-3 py-1 rounded-full text-[11px] hover:bg-[#FCE4E4] transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#B52C2C]" />
-              80G Tax Exempt
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Main White Navigation Bar */}
-      <div className="bg-white border-b border-[#E5E5E5]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header
+      className={`w-full sticky top-0 z-50 transition-shadow duration-300 ${
+        scrolled
+          ? "shadow-[0_8px_28px_-8px_rgba(181,44,44,0.22)]"
+          : "shadow-[0_4px_16px_-6px_rgba(181,44,44,0.12)]"
+      }`}
+    >
+      {/* Main Light-Red Gradient Navigation Bar */}
+      <div className="bg-gradient-to-r from-[#FFF6F6] via-[#FCE4E4] to-[#FAD8D8] backdrop-blur-md border-b border-[#F3C4C4]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-6">
           <Link to="/" className="shrink-0" aria-label="Anupama Foundation Home">
-            <BrandLogo />
+            <BrandLogo imgClassName="h-11 sm:h-12" />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5" aria-label="Main navigation">
+          <nav
+            className="hidden lg:flex items-center gap-1.5 xl:gap-2"
+            aria-label="Main navigation"
+          >
             {NAV_LINKS.map((item) => {
               const active = isActive(item.href);
+
+              if (item.hasDropdown) {
+                return (
+                  <div
+                    key={item.href}
+                    className="relative"
+                    onMouseEnter={() => setAboutOpen(true)}
+                    onMouseLeave={() => setAboutOpen(false)}
+                  >
+                    <Link
+                      to={item.href}
+                      onClick={() => setAboutOpen(false)}
+                      className={`group inline-flex items-center gap-1 px-3 py-2 rounded-lg text-[14px] font-medium transition-all duration-300 hover:bg-white/85 hover:shadow-[0_6px_18px_-4px_rgba(181,44,44,0.35)] ${
+                        active
+                          ? "text-[#B52C2C] bg-white/90 font-semibold shadow-[0_4px_14px_-4px_rgba(181,44,44,0.28)]"
+                          : "text-[#171717]"
+                      }`}
+                    >
+                      <RollingLabel label={item.label} />
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 group-hover:text-[#B52C2C] ${
+                          aboutOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </Link>
+
+                    <AnimatePresence>
+                      {aboutOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 6 }}
+                          transition={{ duration: 0.18, ease: "easeOut" }}
+                          className="absolute left-0 top-full pt-2 w-56 z-50"
+                        >
+                          <div className="bg-white rounded-xl border border-[#F3C4C4] shadow-[0_12px_30px_-8px_rgba(181,44,44,0.25)] py-1.5 overflow-hidden">
+                            {ABOUT_SUBLINKS.map((sub) => {
+                              const subActive = pathname === sub.href;
+                              const Icon = sub.icon;
+                              return (
+                                <Link
+                                  key={sub.href}
+                                  to={sub.href}
+                                  onClick={() => setAboutOpen(false)}
+                                  className={`group flex items-center gap-2.5 px-3.5 py-2.5 text-[13.5px] transition-all duration-200 hover:bg-[#FFF5F5] hover:shadow-[inset_3px_0_0_#B52C2C] ${
+                                    subActive
+                                      ? "bg-[#FCE4E4]/75 text-[#B52C2C] font-semibold"
+                                      : "text-[#171717]"
+                                  }`}
+                                >
+                                  {Icon ? (
+                                    <Icon className="w-4 h-4 text-[#B52C2C] shrink-0" />
+                                  ) : (
+                                    <span className="w-4 h-4 inline-block shrink-0" />
+                                  )}
+                                  <RollingLabel label={sub.label} />
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href}
                   to={item.href}
-                  className={`px-2.5 py-1.5 rounded-md text-[13.5px] font-medium transition-all ${
+                  className={`group px-3 py-2 rounded-lg text-[14px] font-medium transition-all duration-300 hover:bg-white/85 hover:shadow-[0_6px_18px_-4px_rgba(181,44,44,0.35)] ${
                     active
-                      ? "text-[#B52C2C] bg-[#FCE4E4]/70 font-semibold"
-                      : "text-[#171717] hover:text-[#B52C2C] hover:bg-[#FCE4E4]/40"
+                      ? "text-[#B52C2C] bg-white/90 font-semibold shadow-[0_4px_14px_-4px_rgba(181,44,44,0.28)]"
+                      : "text-[#171717]"
                   }`}
                 >
-                  {item.label}
+                  <RollingLabel label={item.label} />
                 </Link>
               );
             })}
             <Link
               to="/donate"
-              className="ml-2 inline-flex items-center justify-center bg-[#B52C2C] hover:bg-[#992222] text-white text-[13.5px] font-semibold px-4 py-2 rounded-lg shadow-xs transition-all hover:shadow-sm"
+              className="group ml-2 inline-flex items-center justify-center bg-[#B52C2C] hover:bg-[#992222] text-white text-[14px] font-semibold px-5 py-2.5 rounded-lg shadow-[0_6px_18px_-4px_rgba(181,44,44,0.45)] hover:shadow-[0_10px_24px_-4px_rgba(181,44,44,0.65)] transition-all duration-300"
             >
-              Donate Now
+              <span className="relative inline-flex flex-col overflow-hidden h-[1.35em] leading-[1.35em]">
+                <span className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full">
+                  Donate Now
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="block absolute left-0 top-0 w-full translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0"
+                >
+                  Donate Now
+                </span>
+              </span>
             </Link>
           </nav>
 
           {/* Mobile Actions */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2.5">
             <Link
               to="/donate"
-              className="bg-[#B52C2C] hover:bg-[#992222] text-white text-xs font-semibold px-3.5 py-2 rounded-lg"
+              className="bg-[#B52C2C] hover:bg-[#992222] text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-[0_4px_14px_-4px_rgba(181,44,44,0.45)]"
             >
               Donate Now
             </Link>
@@ -118,7 +203,7 @@ export function SiteHeader() {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="p-2 rounded-lg border border-[#E5E5E5] text-[#171717] hover:bg-[#FCE4E4]/50"
+              className="p-2.5 rounded-lg border border-[#F3C4C4] bg-white/80 text-[#171717] hover:bg-white hover:shadow-[0_4px_12px_-3px_rgba(181,44,44,0.3)] transition-all"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -133,11 +218,50 @@ export function SiteHeader() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-white border-b border-[#E5E5E5] overflow-hidden"
+            className="lg:hidden bg-gradient-to-b from-[#FFF6F6] to-white border-b border-[#F3C4C4] overflow-hidden"
           >
-            <div className="max-w-[1200px] mx-auto px-4 py-4 flex flex-col gap-1">
+            <div className="max-w-[1380px] mx-auto px-5 py-4 flex flex-col gap-1">
               {NAV_LINKS.map((item) => {
                 const active = isActive(item.href);
+                if (item.hasDropdown) {
+                  return (
+                    <div key={item.href} className="space-y-1">
+                      <Link
+                        to={item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={`block px-3 py-2.5 rounded-lg text-sm font-medium ${
+                          active
+                            ? "bg-white text-[#B52C2C] font-semibold shadow-xs"
+                            : "text-[#171717] hover:bg-white/70"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                      <div className="pl-4 flex flex-col gap-1 border-l-2 border-[#B52C2C]/30 ml-3">
+                        {ABOUT_SUBLINKS.filter((s) => s.href !== "/about").map((sub) => {
+                          const Icon = sub.icon;
+                          const subActive = pathname === sub.href;
+                          return (
+                            <Link
+                              key={sub.href}
+                              to={sub.href}
+                              onClick={() => setMobileOpen(false)}
+                              className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium ${
+                                subActive
+                                  ? "bg-white text-[#B52C2C] font-semibold shadow-xs"
+                                  : "text-[#555555] hover:bg-white/70 hover:text-[#171717]"
+                              }`}
+                            >
+                              {Icon && <Icon className="w-3.5 h-3.5 text-[#B52C2C]" />}
+                              <span>{sub.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={item.href}
@@ -145,42 +269,19 @@ export function SiteHeader() {
                     onClick={() => setMobileOpen(false)}
                     className={`px-3 py-2.5 rounded-lg text-sm font-medium ${
                       active
-                        ? "bg-[#FCE4E4] text-[#B52C2C] font-semibold"
-                        : "text-[#171717] hover:bg-[#F7F6F5]"
+                        ? "bg-white text-[#B52C2C] font-semibold shadow-xs"
+                        : "text-[#171717] hover:bg-white/70"
                     }`}
                   >
                     {item.label}
                   </Link>
                 );
               })}
-              <div className="grid grid-cols-2 gap-2 pt-3 mt-2 border-t border-[#E5E5E5]">
-                <Link
-                  to="/membership"
-                  onClick={() => setMobileOpen(false)}
-                  className="text-center py-2.5 rounded-lg border border-[#B52C2C] text-[#B52C2C] text-sm font-semibold"
-                >
-                  Membership
-                </Link>
-                <Link
-                  to="/transparency"
-                  onClick={() => setMobileOpen(false)}
-                  className="text-center py-2.5 rounded-lg border border-[#E5E5E5] text-[#171717] text-sm font-semibold"
-                >
-                  Transparency
-                </Link>
-              </div>
-              <div className="grid grid-cols-2 gap-2 pt-2">
-                <Link
-                  to="/portal"
-                  onClick={() => setMobileOpen(false)}
-                  className="text-center py-2 rounded-lg bg-[#F7F6F5] text-xs font-medium text-[#171717]"
-                >
-                  Donor Portal
-                </Link>
+              <div className="pt-2 mt-2 border-t border-[#F3C4C4]">
                 <Link
                   to="/admin"
                   onClick={() => setMobileOpen(false)}
-                  className="text-center py-2 rounded-lg bg-[#F7F6F5] text-xs font-medium text-[#171717]"
+                  className="block text-center py-2 rounded-lg bg-white/80 text-xs font-medium text-[#171717] border border-[#F3C4C4]"
                 >
                   Admin Console
                 </Link>

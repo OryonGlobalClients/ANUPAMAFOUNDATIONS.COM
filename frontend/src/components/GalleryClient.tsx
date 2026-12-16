@@ -39,7 +39,7 @@ export function GalleryClient({ items }: { items: GalleryRecord[] }) {
     spotlightPhotos[spotIndex % Math.max(1, spotlightPhotos.length)];
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Hero */}
       <section className="relative h-[260px] sm:h-[290px] w-full overflow-hidden">
         <img

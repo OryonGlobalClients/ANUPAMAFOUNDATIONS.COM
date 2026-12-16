@@ -5,19 +5,19 @@ import { SiteShell } from "@/components/SiteShell";
 
 const LEADERS = [
   {
-    name: "Anupama Devi",
+    name: "Jyoti Ranjan Swain",
     role: "Founder & Chairperson",
+    image: "/images/leader-jyoti.jpg",
+  },
+  {
+    name: "Anupama Parida",
+    role: "Executive Director",
     image: "/images/leader-anupama.jpg",
   },
   {
-    name: "Dr. Rajesh Mohanty",
-    role: "Executive Director",
-    image: "/images/leader-rajesh.jpg",
-  },
-  {
-    name: "Priya Nair",
+    name: "Nilamadhab Parida",
     role: "Director of Programs",
-    image: "/images/leader-priya.jpg",
+    image: "/images/leader-nilamadhab.jpg",
   },
 ];
 
@@ -43,7 +43,7 @@ const TIMELINE = [
 export function AboutPage() {
   return (
     <SiteShell>
-      <div className="bg-[#F7F6F5]">
+      <div className="bg-transparent">
         <section className="relative h-[280px] sm:h-[310px] w-full overflow-hidden">
           <img
             src="/images/hero-classroom.jpg"

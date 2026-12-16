@@ -159,7 +159,7 @@ export function DonateClient({
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Hero */}
       <section className="relative h-[240px] sm:h-[270px] w-full overflow-hidden">
         <img

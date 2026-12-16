@@ -110,7 +110,7 @@ export function CsrClient() {
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Split Hero */}
       <section className="bg-white border-b border-[#E5E5E5] py-10 sm:py-14">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

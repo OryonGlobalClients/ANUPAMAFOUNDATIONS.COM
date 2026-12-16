@@ -7,7 +7,7 @@
   --color-primary-hover: #992222;
   --color-secondary-red: #D95353;
   --color-pink-light: #FCE4E4;
-  --color-bg-warm: #F7F6F5;
+  --color-bg-warm: #FFF6F6;
   --color-ink: #171717;
   --color-muted: #666666;
   --color-border-clean: #E5E5E5;
@@ -19,15 +19,16 @@
   }
 
   body {
-    background-color: #F7F6F5;
+    background: linear-gradient(90deg, #FFF6F6 0%, #FCE4E4 50%, #FAD8D8 100%);
+    background-attachment: fixed;
     color: #171717;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Poppins", "Inter", system-ui, sans-serif;
-    letter-spacing: -0.01em;
+    font-family: "Playfair Display", Georgia, serif;
+    letter-spacing: -0.015em;
   }
 }
 
@@ -37,7 +38,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F7F6F5;
+  background: #FFF6F6;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -52,5 +53,97 @@
 @media print {
   .no-print {
     display: none !important;
+  }
+}
+
+/* Airpay-inspired AOS ease-out-back scroll reveals */
+.scroll-float-item,
+.scroll-float-left,
+.scroll-float-right {
+  opacity: 0;
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--float-delay, 0ms),
+    transform 0.95s cubic-bezier(0.34, 1.35, 0.64, 1) var(--float-delay, 0ms),
+    box-shadow 0.45s cubic-bezier(0, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-float-item {
+  transform: translate3d(0, 42px, 0) scale(0.97);
+}
+
+.scroll-float-left {
+  transform: translate3d(-44px, 0, 0);
+}
+
+.scroll-float-right {
+  transform: translate3d(44px, 0, 0);
+}
+
+.scroll-float-item.scroll-float-visible,
+.scroll-float-left.scroll-float-visible,
+.scroll-float-right.scroll-float-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Airpay-inspired card hover lift + tinted glow + thumbnail zoom */
+.scroll-float-item.scroll-float-visible:hover {
+  transform: translate3d(0, -8px, 0) scale(1);
+  box-shadow: 0 20px 40px -14px rgba(181, 44, 44, 0.22), 0 8px 18px -8px rgba(101, 15, 19, 0.12);
+}
+
+.scroll-float-item img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-float-item:hover img {
+  transform: scale(1.06);
+}
+
+/* Airpay-inspired cursor-tracking button flair */
+.airpay-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.airpay-btn::before {
+  content: "";
+  position: absolute;
+  left: var(--flair-x, 50%);
+  top: var(--flair-y, 50%);
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 55%, transparent 72%);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.airpay-btn:hover::before {
+  transform: translate(-50%, -50%) scale(1.15);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-float-item,
+  .scroll-float-left,
+  .scroll-float-right {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .scroll-float-item.scroll-float-visible:hover,
+  .scroll-float-item:hover img {
+    transform: none;
+  }
+
+  .airpay-btn::before {
+    display: none;
   }
 }

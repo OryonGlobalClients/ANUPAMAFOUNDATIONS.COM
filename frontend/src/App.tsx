@@ -1,5 +1,6 @@
-import React, { useEffect } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import React from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { SmoothScroll } from "./components/SmoothScroll";
 import { HomePage } from "./pages/HomePage";
 import { AboutPage } from "./pages/AboutPage";
 import { EventsPage } from "./pages/EventsPage";
@@ -20,18 +21,10 @@ import {
   VolunteerPage,
 } from "./pages/SecondaryPages";
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return null;
-}
-
 export function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
+      <SmoothScroll />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />

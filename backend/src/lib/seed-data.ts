@@ -1049,9 +1049,9 @@ export const INITIAL_TRANSACTIONS: PaymentTransactionRecord[] = [
 ];
 
 export const INITIAL_SETTINGS: WebsiteSettingsData = {
-  phone: "+91 98785 43210",
-  email: "contact@anupamafoundation.org",
-  address: "Saheed Nagar, Bhubaneswar, Odisha 751007",
+  phone: "+91 99375 00564",
+  email: "info@anupamafoundations.com",
+  address: "ANUPAMA FOUNDATION, Pipili, Siriapur, Block Chaka, Pipili, Puri - 752104, Odisha",
   taxExemptionBadge: "80G Tax Exempt",
   registrationNumber: "10672629",
   twelveABNumber: "22936239",

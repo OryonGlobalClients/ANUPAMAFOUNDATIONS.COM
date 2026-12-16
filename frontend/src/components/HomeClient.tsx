@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { RollingStatValue } from "./RollingStatValue";
 import {
   Ambulance,
   ArrowRight,
@@ -16,11 +18,12 @@ import {
   HeartHandshake,
   HeartPulse,
   Laptop,
+  Layers,
+  MapPin,
   Package,
   PhoneCall,
   Play,
   Scissors,
-  ShieldCheck,
   Users,
   Utensils,
   X,
@@ -208,28 +211,42 @@ export function HomeClient({
   const videoStories = gallery.filter((g) => g.type === "video").slice(0, 3);
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* 1. Hero Banner with Sanctuary / Mission Overview & Video CTA */}
-      <section className="relative h-[440px] sm:h-[500px] w-full overflow-hidden">
+      <section className="relative w-full min-h-[500px] sm:min-h-[560px] lg:min-h-[calc(100vh-80px)] overflow-hidden flex items-center">
         <img
           src="/images/hero-classroom.jpg"
           alt="Students learning with Anupama Foundation teacher"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black/70" />
-        <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 h-full flex flex-col items-center justify-center text-center text-white pb-12">
-          <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-xs border border-white/25 text-[#FCE4E4] text-xs font-bold px-3.5 py-1 rounded-full mb-3 uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            12AB • 80G • CSR-1 Registered NGO Since 2016
-          </span>
-          <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight max-w-3xl">
-            Together, We Can Create a Better Tomorrow
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-white/90 max-w-xl">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#2A0507]/85 via-[#4B0A0D]/55 to-black/25" />
+        <div className="relative z-10 w-full max-w-[1380px] mx-auto px-5 sm:px-8 py-16 flex flex-col items-start justify-center text-left text-white">
+          <motion.h1
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.1, ease: [0.34, 1.35, 0.64, 1] }}
+            className="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.12] max-w-2xl drop-shadow-sm"
+          >
+            <span className="text-[#FFF6F6]">Together, We Can </span>
+            <span className="bg-gradient-to-r from-[#FFE0E0] via-[#FF9E9E] to-[#FF6B6B] bg-clip-text text-transparent">
+              Create a Better Tomorrow
+            </span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.15, ease: [0.34, 1.35, 0.64, 1] }}
+            className="mt-4 text-sm sm:text-base lg:text-lg text-white/90 max-w-xl leading-relaxed"
+          >
             Empowering rural India through digital education, 24/7 mobile healthcare
             outreach, child nutrition, and women-led sustainable livelihoods.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.22, ease: [0.34, 1.35, 0.64, 1] }}
+            className="mt-7 flex flex-wrap items-center justify-start gap-3.5"
+          >
             <Link
               to="/donate"
               className="bg-[#B52C2C] hover:bg-[#992222] text-white text-sm font-semibold px-6 py-3 rounded-lg shadow-sm transition-colors"
@@ -252,29 +269,55 @@ export function HomeClient({
                 <span>Watch Field Story</span>
               </button>
             )}
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-16 pb-10">
-        {/* 2. Floating Impact Stats Bar */}
-        <section className="-mt-12 relative z-20 bg-white rounded-xl border border-[#E5E5E5] shadow-md py-6 px-4 sm:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-          {[
-            { value: settings.livesImpacted, label: "Lives Impacted" },
-            { value: settings.villagesReached, label: "Villages Reached" },
-            { value: settings.activeProjects, label: "Active Projects" },
-            { value: settings.fundsToPrograms, label: "Funds to Programs" },
-          ].map((stat) => (
-            <div key={stat.label}>
-              <div className="text-2xl sm:text-3xl font-extrabold text-[#B52C2C]">
-                {stat.value}
+      {/* 2. Full-Width Pill-Shaped Impact Stats Bar (Below Hero Image) */}
+      <div className="w-full px-3 sm:px-6 lg:px-8 pt-6 pb-10">
+        <section className="relative w-full z-20 bg-gradient-to-r from-[#FFF8F8] via-white to-[#FCE4E4] rounded-3xl lg:rounded-full border border-[#F3C4C4] shadow-[0_14px_38px_-12px_rgba(181,44,44,0.22)] py-4 px-4 sm:px-8 pb-7 lg:pb-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#E59898] hover:shadow-[0_22px_48px_-12px_rgba(181,44,44,0.32)]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 lg:divide-x lg:divide-[#F3C4C4]/70">
+            {[
+              { value: settings.livesImpacted, label: "Lives Impacted", Icon: HeartHandshake },
+              { value: settings.villagesReached, label: "Villages Reached", Icon: MapPin },
+              { value: settings.activeProjects, label: "Active Projects", Icon: Layers },
+              { value: settings.fundsToPrograms, label: "Funds to Programs", Icon: Award },
+            ].map(({ value, label, Icon }) => (
+              <div
+                key={label}
+                className="group flex items-center justify-start sm:justify-center gap-3.5 lg:px-5 py-2 px-3 rounded-2xl lg:rounded-full transition-all duration-300 hover:bg-white/75 hover:-translate-y-0.5 cursor-default"
+              >
+                <div className="w-12 h-12 rounded-full border border-[#F3C4C4] bg-white shadow-xs flex items-center justify-center text-[#B52C2C] shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#B52C2C] group-hover:text-white group-hover:border-[#B52C2C] group-hover:shadow-[0_6px_16px_-4px_rgba(181,44,44,0.45)]">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="text-left">
+                  <div className="text-2xl sm:text-[26px] font-extrabold text-[#650F13] leading-tight transition-colors duration-300 group-hover:text-[#B52C2C]">
+                    <RollingStatValue value={value} />
+                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#666666] mt-0.5">
+                    {label}
+                  </div>
+                </div>
               </div>
-              <div className="text-xs sm:text-sm font-medium text-[#666666] mt-0.5">
-                {stat.label}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          {/* Bottom-Center Logo Medallion Button */}
+          <a
+            href="#core-pillars"
+            aria-label="Explore our core pillars"
+            className="absolute left-1/2 -bottom-5 -translate-x-1/2 w-11 h-11 rounded-full bg-white border border-[#F3C4C4] shadow-[0_6px_18px_-4px_rgba(181,44,44,0.3)] hover:scale-115 hover:bg-[#FFF5F5] hover:border-[#B52C2C] hover:shadow-[0_10px_24px_-4px_rgba(181,44,44,0.5)] transition-all duration-300 flex items-center justify-center z-30"
+          >
+            <img
+              src="/images/anupama-icon.png"
+              alt="Anupama Foundation Icon"
+              className="w-6 h-6 object-contain"
+            />
+          </a>
         </section>
+      </div>
+
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-16 pb-10">
 
         {/* 3. Field Relief & Emergency Mobile Health Dispatch Strip */}
         <section className="bg-[#650F13] text-white rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center shadow-sm">
@@ -294,7 +337,7 @@ export function HomeClient({
           </div>
           <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-end">
             <a
-              href="tel:+919878543210"
+              href="tel:+919937500564"
               className="inline-flex items-center justify-center gap-2 bg-white text-[#650F13] hover:bg-[#FCE4E4] font-bold text-sm px-5 py-3 rounded-lg transition-colors"
             >
               <PhoneCall className="w-4 h-4 text-[#B52C2C]" />
@@ -311,7 +354,7 @@ export function HomeClient({
         </section>
 
         {/* 4. What We Do — Core Pillars */}
-        <section className="space-y-6">
+        <section id="core-pillars" className="space-y-6 scroll-mt-24">
           <div className="text-center space-y-1.5">
             <span className="text-xs font-bold text-[#B52C2C] uppercase tracking-wider">
               What We Do

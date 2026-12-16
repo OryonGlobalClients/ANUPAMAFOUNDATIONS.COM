@@ -184,7 +184,7 @@ export function EventsClient({ initialEvents }: { initialEvents: EventItem[] }) 
     upcomingCards.length > 0 ? upcomingCards : filteredEvents;
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Hero Banner */}
       <section className="relative h-[300px] sm:h-[340px] w-full overflow-hidden">
         <img

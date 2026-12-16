@@ -67,7 +67,7 @@ export function CampaignsClient({
     : 0;
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Hero */}
       <section className="relative h-[280px] sm:h-[310px] w-full overflow-hidden">
         <img

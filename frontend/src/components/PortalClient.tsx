@@ -131,7 +131,7 @@ Eligible for 50% tax deduction under Section 80G (Reg #10225326).
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F6F5] flex items-center justify-center text-sm text-[#666666]">
+      <div className="min-h-screen bg-transparent flex items-center justify-center text-sm text-[#666666]">
         Loading Member &amp; Donor Portal...
       </div>
     );
@@ -139,7 +139,7 @@ Eligible for 50% tax deduction under Section 80G (Reg #10225326).
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#F7F6F5] flex flex-col justify-center items-center px-4 py-12">
+      <div className="min-h-screen bg-transparent flex flex-col justify-center items-center px-4 py-12">
         <div className="bg-white rounded-2xl border border-[#E5E5E5] shadow-md max-w-md w-full p-7 space-y-5">
           <div className="flex justify-center">
             <BrandLogo />
@@ -207,11 +207,11 @@ Eligible for 50% tax deduction under Section 80G (Reg #10225326).
   );
 
   return (
-    <div className="min-h-screen bg-[#F7F6F5] flex flex-col">
+    <div className="min-h-screen bg-transparent flex flex-col">
       {/* Top Bar */}
       <div className="bg-[#650F13] text-white text-xs py-2 px-4 sm:px-6">
         <div className="max-w-[1200px] mx-auto flex items-center justify-between">
-          <span>+91 98785 43210 • contact@anupamafoundation.org</span>
+          <span>+91 99375 00564 • info@anupamafoundations.com</span>
           <div className="flex items-center gap-3">
             <span className="bg-white text-[#650F13] font-bold px-2.5 py-0.5 rounded-full">
               80G Tax Exempt

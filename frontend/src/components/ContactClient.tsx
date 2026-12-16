@@ -83,7 +83,7 @@ export function ContactClient() {
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Hero */}
       <section className="relative h-[250px] sm:h-[280px] w-full overflow-hidden">
         <img
@@ -108,16 +108,16 @@ export function ContactClient() {
         {/* 3 Floating Contact Info Cards */}
         <div className="-mt-12 relative z-20 grid grid-cols-1 md:grid-cols-3 gap-5">
           {[
-            { Icon: Phone, title: "Call Us", info: "+91 98785 43210" },
+            { Icon: Phone, title: "Call Us", info: "+91 99375 00564" },
             {
               Icon: Mail,
               title: "Email Us",
-              info: "contact@anupamafoundation.org",
+              info: "info@anupamafoundations.com",
             },
             {
               Icon: MapPin,
               title: "Visit Our Office",
-              info: "Saheed Nagar, Bhubaneswar, Odisha 751007",
+              info: "ANUPAMA FOUNDATION, Pipili, Siriapur, Block Chaka, Pipili, Puri - 752104, Odisha",
             },
           ].map(({ Icon, title, info }) => (
             <div
@@ -217,8 +217,8 @@ export function ContactClient() {
           <div className="lg:col-span-6 bg-white rounded-2xl border border-[#E5E5E5] shadow-xs overflow-hidden flex flex-col justify-between">
             <div className="h-64 w-full bg-[#EFECE9]">
               <iframe
-                title="Anupama Foundation Bhubaneswar Office Map"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=85.81%2C20.27%2C85.87%2C20.31&layer=mapnik&marker=20.2906%2C85.8436"
+                title="Anupama Foundation Office Map"
+                src="https://maps.google.com/maps?q=Pipili,Siriapur,Puri,Odisha,752104&t=&z=14&ie=UTF8&iwloc=&output=embed"
                 className="w-full h-full border-0"
                 loading="lazy"
               />

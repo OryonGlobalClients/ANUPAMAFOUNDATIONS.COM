@@ -266,7 +266,7 @@ export function MembershipClient() {
   }
 
   return (
-    <div className="bg-[#F7F6F5]">
+    <div className="bg-transparent">
       {/* Wide Soft-Pink Gradient Hero Banner */}
       <section className="relative h-[300px] sm:h-[330px] w-full overflow-hidden">
         <img
