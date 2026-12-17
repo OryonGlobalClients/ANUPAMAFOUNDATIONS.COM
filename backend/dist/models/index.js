@@ -174,9 +174,9 @@ const CsrInquirySchema = new Schema({
 }, { timestamps: true });
 const WebsiteSettingsSchema = new Schema({
     key: { type: String, unique: true, default: "global" },
-    phone: { type: String, default: "+91 98785 43210" },
-    email: { type: String, default: "contact@anupamafoundation.org" },
-    address: { type: String, default: "Saheed Nagar, Bhubaneswar, Odisha 751007" },
+    phone: { type: String, default: "+91 99375 00564" },
+    email: { type: String, default: "info@anupamafoundations.com" },
+    address: { type: String, default: "ANUPAMA FOUNDATION, Pipili, Siriapur, Block Chaka, Pipili, Puri - 752104, Odisha" },
     taxExemptionBadge: { type: String, default: "80G Tax Exempt" },
     registrationNumber: { type: String, default: "10672629" },
     twelveABNumber: { type: String, default: "22936239" },

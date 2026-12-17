@@ -1,5 +1,7 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -11,11 +13,30 @@ import { isMongoConfigured } from "./lib/db.js";
 import { ensureMongoSeeded } from "./lib/repository.js";
 import { verifyCloudinaryConnection } from "./lib/cloudinary.js";
 import { isRazorpayConfigured } from "./lib/razorpay.js";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
+const allowedOrigins = [
+    FRONTEND_URL,
+    "https://anupamafoundations.com",
+    "https://www.anupamafoundations.com",
+    "http://anupamafoundations.com",
+    "http://www.anupamafoundations.com",
+    "http://localhost:5173",
+    "http://localhost:4173",
+];
 app.use(cors({
-    origin: [FRONTEND_URL, "http://localhost:5173", "http://localhost:4173"],
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        }
+        else {
+            callback(null, true);
+        }
+    },
     credentials: true,
 }));
 app.use(cookieParser());
@@ -32,7 +53,7 @@ app.post("/api/webhooks/razorpay", express.raw({ type: "application/json" }), as
     }
 });
 app.use(express.json({ limit: "10mb" }));
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
 app.get("/api/health", async (_req, res) => {
     const cloudinaryStatus = await verifyCloudinaryConnection();
     res.json({
@@ -48,6 +69,23 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api", publicAndCrudRouter);
 app.use("/api", paymentRouter);
 app.use("/api", authAndAdminRouter);
+// Serve built React SPA from ../../frontend/dist when running as a unified MERN server
+const distCandidates = [
+    path.resolve(__dirname, "../../frontend/dist"),
+    path.resolve(process.cwd(), "../frontend/dist"),
+    path.resolve(process.cwd(), "frontend/dist"),
+];
+const frontendDist = distCandidates.find((dir) => fs.existsSync(path.join(dir, "index.html")));
+if (frontendDist) {
+    app.use(express.static(frontendDist));
+    app.get("*", (req, res, next) => {
+        if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
+            next();
+            return;
+        }
+        res.sendFile(path.join(frontendDist, "index.html"));
+    });
+}
 // Global error handler
 app.use((err, _req, res, _next) => {
     console.error("Unhandled Express error:", err);
