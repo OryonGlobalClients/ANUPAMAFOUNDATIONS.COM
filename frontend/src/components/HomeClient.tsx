@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { RollingStatValue } from "./RollingStatValue";
+import { StoriesCoverflow } from "./StoriesCoverflow";
+import { JourneyMarquee } from "./JourneyMarquee";
 import {
   Ambulance,
   ArrowRight,
@@ -317,7 +319,7 @@ export function HomeClient({
         </section>
       </div>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-16 pb-10">
+      <div className="w-full px-3 sm:px-6 lg:px-8 space-y-16 pb-10">
 
         {/* 3. Field Relief & Emergency Mobile Health Dispatch Strip */}
         <section className="bg-[#650F13] text-white rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center shadow-sm">
@@ -620,87 +622,49 @@ export function HomeClient({
             </div>
           </div>
         </section>
+      </div>
 
-        {/* 9. Video Stories & Publications Strip */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-extrabold text-[#171717]">
-                Field Documentaries
-              </h2>
-              <Link
-                to="/gallery"
-                className="text-xs font-bold text-[#B52C2C] hover:underline"
-              >
-                All Videos →
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {videoStories.map((vid) => (
-                <button
-                  key={vid.id}
-                  type="button"
-                  onClick={() => setVideoModal(vid)}
-                  className="bg-white rounded-xl border border-[#E5E5E5] overflow-hidden text-left hover:shadow-md transition-shadow cursor-pointer"
-                >
-                  <div className="relative h-32">
-                    <img
-                      src={vid.thumbnailUrl || "/images/blog-digital-classroom.jpg"}
-                      alt={vid.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                      <span className="w-10 h-10 rounded-full bg-[#B52C2C] text-white flex items-center justify-center shadow">
-                        <Play className="w-4 h-4 fill-white ml-0.5" />
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-3">
-                    <div className="text-xs font-bold text-[#171717] line-clamp-2">
-                      {vid.title}
-                    </div>
-                    <div className="text-[11px] text-[#666666] mt-0.5">{vid.duration}</div>
-                  </div>
-                </button>
-              ))}
-            </div>
+      {/* 9. Stories That Move — Full-Width Video Coverflow */}
+      <div className="w-full py-6">
+        <StoriesCoverflow />
+      </div>
+
+      <div className="w-full px-3 sm:px-6 lg:px-8 space-y-16 pb-10">
+        {/* 9b. Reports & Publications */}
+        <section className="bg-white rounded-2xl border border-[#E5E5E5] p-6 sm:p-7 shadow-xs space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#171717] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#B52C2C]" />
+              <span>Reports &amp; Publications</span>
+            </h2>
+            <Link
+              to="/transparency"
+              className="text-xs sm:text-sm font-bold text-[#B52C2C] hover:underline"
+            >
+              View All →
+            </Link>
           </div>
-
-          <div className="lg:col-span-5 bg-white rounded-xl border border-[#E5E5E5] p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[#171717] flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#B52C2C]" />
-                <span>Reports &amp; Publications</span>
-              </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {PUBLICATIONS.map((pub) => (
               <Link
+                key={pub.title}
                 to="/transparency"
-                className="text-xs font-bold text-[#B52C2C] hover:underline"
+                className="p-4 rounded-xl border border-[#E5E5E5] hover:border-[#B52C2C] bg-[#FFF8F8]/50 flex items-start gap-3 group transition-colors"
               >
-                View All →
+                <div className="w-10 h-10 rounded-lg bg-[#FCE4E4] text-[#B52C2C] flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#B52C2C]">
+                    {pub.title}
+                  </div>
+                  <p className="text-[11px] text-[#666666] mt-0.5">{pub.subtitle}</p>
+                  <span className="inline-block text-[10px] font-semibold text-[#B52C2C] mt-1">
+                    {pub.meta}
+                  </span>
+                </div>
               </Link>
-            </div>
-            <div className="divide-y divide-[#F1EFEF]">
-              {PUBLICATIONS.map((pub) => (
-                <Link
-                  key={pub.title}
-                  to="/transparency"
-                  className="py-3 flex items-start gap-3 group"
-                >
-                  <div className="w-9 h-9 rounded-lg bg-[#FCE4E4] text-[#B52C2C] flex items-center justify-center shrink-0">
-                    <FileText className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-[#171717] group-hover:text-[#B52C2C]">
-                      {pub.title}
-                    </div>
-                    <p className="text-[11px] text-[#666666]">{pub.subtitle}</p>
-                    <span className="text-[10px] font-semibold text-[#B52C2C]">
-                      {pub.meta}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            ))}
           </div>
         </section>
 
@@ -820,46 +784,10 @@ export function HomeClient({
           </div>
         </section>
 
-        {/* 12. Moments From the Field (Gallery Strip) */}
-        <section className="space-y-5">
-          <div className="flex items-end justify-between">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
-                Moments From the Field
-              </h2>
-              <p className="text-xs sm:text-sm text-[#666666]">
-                A glimpse into our digital classrooms, health camps, and tailoring hubs.
-              </p>
-            </div>
-            <Link
-              to="/gallery"
-              className="text-xs sm:text-sm font-bold text-[#B52C2C] hover:underline"
-            >
-              Open Full Gallery →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {fieldPhotos.map((item) => (
-              <Link
-                key={item.id}
-                to="/gallery"
-                className="group relative rounded-xl overflow-hidden border border-[#E5E5E5] h-44 sm:h-52 block shadow-xs"
-              >
-                <img
-                  src={item.mediaUrl}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent flex flex-col justify-end p-3 text-white">
-                  <span className="text-[10px] font-bold uppercase text-[#FCE4E4]">
-                    {item.category}
-                  </span>
-                  <span className="text-xs font-bold line-clamp-1">{item.title}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
+        {/* 12. Their Journey. Our Seva. — Auto-Scrolling Photo Marquee */}
+      </div>
+      <JourneyMarquee />
+      <div className="w-full px-3 sm:px-6 lg:px-8 space-y-16 pb-10">
 
         {/* 13. Membership & Corporate CSR Split CTA */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -965,7 +893,7 @@ export function HomeClient({
         </section>
 
         {/* 15. Quick FAQs */}
-        <section className="max-w-4xl mx-auto space-y-4">
+        <section className="w-full space-y-4">
           <div className="text-center space-y-1">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#171717]">
               Frequently Asked Questions
@@ -1037,12 +965,22 @@ export function HomeClient({
               </button>
             </div>
             <div className="w-full aspect-video bg-black">
-              <iframe
-                src={videoModal.mediaUrl}
-                title={videoModal.title}
-                className="w-full h-full"
-                allowFullScreen
-              />
+              {videoModal.mediaUrl.toLowerCase().endsWith(".mp4") ? (
+                <video
+                  src={videoModal.mediaUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <iframe
+                  src={videoModal.mediaUrl}
+                  title={videoModal.title}
+                  className="w-full h-full"
+                  allowFullScreen
+                />
+              )}
             </div>
           </div>
         </div>

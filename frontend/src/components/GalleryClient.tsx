@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import type { GalleryRecord } from "@/lib/seed-data";
+import { PhotoGlobeSection } from "./PhotoGlobeSection";
 
 const CATEGORIES = [
   "All",
@@ -155,6 +156,18 @@ export function GalleryClient({ items }: { items: GalleryRecord[] }) {
               </div>
             )}
 
+            {/* Interactive 3D Photo Globe */}
+            <PhotoGlobeSection
+              existingPhotos={items
+                .filter((i) => i.type === "photo")
+                .map((i) => ({
+                  id: i.id,
+                  title: i.title,
+                  category: i.category,
+                  url: i.mediaUrl,
+                }))}
+            />
+
             {/* Photo Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {photos.map((item) => (
@@ -245,12 +258,22 @@ export function GalleryClient({ items }: { items: GalleryRecord[] }) {
             <div className="bg-black flex items-center justify-center">
               {lightbox.type === "video" ? (
                 <div className="w-full aspect-video">
-                  <iframe
-                    src={lightbox.mediaUrl}
-                    title={lightbox.title}
-                    className="w-full h-full"
-                    allowFullScreen
-                  />
+                  {lightbox.mediaUrl.toLowerCase().endsWith(".mp4") ? (
+                    <video
+                      src={lightbox.mediaUrl}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <iframe
+                      src={lightbox.mediaUrl}
+                      title={lightbox.title}
+                      className="w-full h-full"
+                      allowFullScreen
+                    />
+                  )}
                 </div>
               ) : (
                 <img

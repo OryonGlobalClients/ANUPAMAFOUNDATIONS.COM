@@ -135,11 +135,18 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         observer.observe(el);
       });
 
-      // 3. Cursor-tracking flair on primary CTA buttons
+      // 3. Cursor-tracking flair on primary CTA buttons (excluding absolute/fixed/no-float controls)
       const ctaButtons = root.querySelectorAll<HTMLElement>(
         'a[class*="bg-[#B52C2C]"], button[class*="bg-[#B52C2C]"]'
       );
       ctaButtons.forEach((btn) => {
+        if (
+          btn.closest("[data-no-float]") ||
+          btn.classList.contains("absolute") ||
+          btn.classList.contains("fixed")
+        ) {
+          return;
+        }
         if (!btn.classList.contains("airpay-btn")) {
           btn.classList.add("airpay-btn");
         }

@@ -62,25 +62,20 @@ export function SiteFooter() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Corporate Partners */}
           <div className="lg:col-span-6">
-            <h3 className="text-lg font-bold text-[#171717] mb-4">Corporate Partners</h3>
-            <div className="flex flex-wrap items-center gap-6 sm:gap-8 text-[#666666]">
-              <div className="flex items-center gap-1.5 font-semibold text-sm tracking-tight opacity-80">
-                <span className="w-5 h-5 rounded-full bg-[#171717] text-white text-[11px] flex items-center justify-center font-bold">
-                  C
-                </span>
-                <span>Kalinga Corp</span>
-              </div>
-              <div className="font-extrabold text-xl tracking-widest text-[#444444] font-serif">
-                IBM
-              </div>
-              <div className="leading-tight">
-                <div className="font-extrabold text-base tracking-wider text-[#333333]">TATA</div>
-                <div className="text-[9px] tracking-[0.2em] uppercase font-semibold">PARTNERS</div>
-              </div>
-              <div className="flex items-center gap-1.5 font-bold text-xs tracking-wider uppercase text-[#444444]">
-                <span className="text-base font-black text-[#650F13]">▲</span>
-                <span>Vannusan CSR</span>
-              </div>
+            <h3 className="text-lg font-bold text-[#171717] mb-3">Corporate Partners</h3>
+            <div className="inline-flex flex-wrap items-center gap-3 rounded-xl border border-[#F3C4C4] bg-[#FFF8F8] px-4 py-3">
+              <span className="inline-block bg-[#FCE4E4] text-[#650F13] text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                Coming Soon
+              </span>
+              <span className="text-xs sm:text-sm text-[#555555]">
+                CSR &amp; corporate partnerships will be announced soon.{" "}
+                <Link
+                  to="/csr"
+                  className="font-semibold text-[#B52C2C] hover:underline"
+                >
+                  Partner with us →
+                </Link>
+              </span>
             </div>
           </div>
 

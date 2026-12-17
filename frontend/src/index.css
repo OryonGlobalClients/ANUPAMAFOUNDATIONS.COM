@@ -129,7 +129,30 @@
   opacity: 1;
 }
 
+@keyframes journeyMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.journey-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: journeyMarquee 55s linear infinite;
+  will-change: transform;
+}
+
+.journey-marquee-wrapper:hover .journey-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .journey-marquee-track {
+    animation: none;
+  }
   .scroll-float-item,
   .scroll-float-left,
   .scroll-float-right {

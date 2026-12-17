@@ -19,40 +19,7 @@ const CREDENTIALS = [
   { Icon: CreditCard, title: "PAN Card", sub: "Trust PAN # AAATA5233K" },
 ];
 
-const REPORTS = [
-  { title: "Annual Report FY 2025–26", meta: "PDF • 2.4 MB" },
-  { title: "Audited Financials FY 2024–25", meta: "PDF • 1.8 MB" },
-  { title: "Audited Financials FY 2023–24", meta: "PDF • 1.9 MB" },
-  { title: "Donation Utilization Report Q3 2026", meta: "PDF • 1.2 MB" },
-];
-
 export function TransparencyClient() {
-  function downloadSummaryReport(reportTitle: string) {
-    const content = `ANUPAMA FOUNDATION - OFFICIAL TRANSPARENCY REPORT SUMMARY
-Document: ${reportTitle}
-Registration No: 10672629 | 12AB: 22936239 | 80G: 10225326 | CSR-1: GG23628
-
-FUND UTILIZATION BREAKDOWN:
-- Direct Grassroots Programs: 92%
-- Operations & Administration: 5%
-- Fundraising & Outreach: 3%
-
-TOTAL FUNDS RAISED (FY 25-26): INR 2.40 Cr
-ACTIVE AUDITED PROJECTS: 45+
-STATUTORY COMPLIANCE: 100%
-
-Verified by Anupama Foundation Finance & Audit Committee.
-Contact: info@anupamafoundations.com | +91 99375 00564
-`;
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${reportTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <div className="bg-transparent">
       {/* Dark Maroon Hero */}
@@ -117,7 +84,7 @@ Contact: info@anupamafoundations.com | +91 99375 00564
             {/* 4 Metric Cards */}
             <div className="lg:col-span-6 grid grid-cols-2 gap-4">
               {[
-                { val: "₹2.40 Cr", label: "Total Raised (FY 25–26)" },
+                { val: "To be declared soon", label: "Total Raised (FY 25–26)" },
                 { val: "92%", label: "Program Impact" },
                 { val: "45+", label: "Audited Projects" },
                 { val: "100%", label: "Statutory Compliance" },
@@ -126,7 +93,11 @@ Contact: info@anupamafoundations.com | +91 99375 00564
                   key={k.label}
                   className="bg-white rounded-xl border border-[#E5E5E5] p-5 flex flex-col justify-center text-center shadow-xs"
                 >
-                  <div className="text-2xl sm:text-3xl font-extrabold text-[#B52C2C]">
+                  <div
+                    className={`font-extrabold text-[#B52C2C] ${
+                      k.val.length > 8 ? "text-base sm:text-lg" : "text-2xl sm:text-3xl"
+                    }`}
+                  >
                     {k.val}
                   </div>
                   <div className="text-xs text-[#666666] mt-1">{k.label}</div>
@@ -162,30 +133,23 @@ Contact: info@anupamafoundations.com | +91 99375 00564
           <h2 className="text-lg sm:text-xl font-extrabold text-[#171717] uppercase tracking-wide">
             Annual Reports &amp; Audited Financial Statements
           </h2>
-          <div className="bg-white rounded-xl border border-[#E5E5E5] shadow-xs divide-y divide-[#E5E5E5]">
-            {REPORTS.map((rep) => (
-              <div
-                key={rep.title}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#FCE4E4] text-[#B52C2C] flex items-center justify-center shrink-0">
-                    <Landmark className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-[#171717]">{rep.title}</div>
-                    <div className="text-xs text-[#666666]">{rep.meta}</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => downloadSummaryReport(rep.title)}
-                  className="border border-[#E5E5E5] hover:border-[#B52C2C] text-xs font-semibold text-[#171717] hover:text-[#B52C2C] px-4 py-2 rounded-lg cursor-pointer self-start sm:self-auto"
-                >
-                  Download Report
-                </button>
+          <div className="bg-white rounded-xl border border-[#E5E5E5] shadow-xs p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[#FCE4E4] text-[#B52C2C] flex items-center justify-center shrink-0">
+                <Landmark className="w-5 h-5" />
               </div>
-            ))}
+              <div className="space-y-1">
+                <span className="inline-block bg-[#FCE4E4] text-[#650F13] text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                  To Be Announced Soon
+                </span>
+                <div className="text-sm sm:text-base font-bold text-[#171717]">
+                  Annual Reports &amp; Audited Statements
+                </div>
+                <p className="text-xs sm:text-sm text-[#666666]">
+                  Official annual reports and audited financial statements will be published here soon.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
       </div>
