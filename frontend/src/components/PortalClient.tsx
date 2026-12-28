@@ -5,6 +5,8 @@ import {
   Award,
   CheckCircle2,
   Download,
+  Eye,
+  EyeOff,
   Heart,
   IndianRupee,
   LogOut,
@@ -14,6 +16,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { CertificateModal } from "./CertificateModal";
+import { ForgotPasswordFlow } from "./ForgotPasswordFlow";
 import type { DonationRecord, MembershipRecord } from "@/lib/seed-data";
 
 export function PortalClient() {
@@ -34,8 +37,14 @@ export function PortalClient() {
   // Login form (supports Donor Email/Member ID OR Admin ID + Password)
   const [loginEmail, setLoginEmail] = useState("");
   const [loginMemberId, setLoginMemberId] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [certOpen, setCertOpen] = useState(false);
+
+  // Profile change password
+  const [profilePwd, setProfilePwd] = useState("");
+  const [profilePwdMsg, setProfilePwdMsg] = useState("");
 
   async function loadSession() {
     setLoading(true);
@@ -65,11 +74,11 @@ export function PortalClient() {
     const trimmedId = loginEmail.trim();
     const trimmedSecret = loginMemberId.trim();
 
-    // If user enters Admin ID ("anupama") or admin credentials with a password, authenticate as Admin
+    // If user enters Admin ID ("anupama") with a password, authenticate as Admin
     if (
       trimmedSecret &&
       !trimmedSecret.toUpperCase().startsWith("AF-MEM-") &&
-      (!trimmedId.includes("@") || trimmedId.toLowerCase() === "admin@anupamafoundation.org")
+      !trimmedId.includes("@")
     ) {
       const adminRes = await apiFetch("/api/auth/admin/login", {
         method: "POST",
@@ -92,6 +101,21 @@ export function PortalClient() {
     });
     const data = await res.json();
     if (!res.ok) {
+      if (
+        res.status === 404 &&
+        trimmedSecret &&
+        !trimmedSecret.toUpperCase().startsWith("AF-MEM-")
+      ) {
+        const adminRes = await apiFetch("/api/auth/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: trimmedId, password: trimmedSecret }),
+        });
+        if (adminRes.ok) {
+          navigate("/admin");
+          return;
+        }
+      }
       setLoginError(data.error || "Sign-in failed.");
     } else {
       await loadSession();
@@ -144,48 +168,85 @@ Eligible for 50% tax deduction under Section 80G (Reg #10225326).
           <div className="flex justify-center">
             <BrandLogo />
           </div>
-          <div className="text-center space-y-1">
-            <h1 className="text-xl font-extrabold text-[#171717]">
-              Member &amp; Donor Portal
-            </h1>
-            <p className="text-xs text-[#666666]">
-              Access your 80G tax receipts, membership ID, and digital certificate.
-            </p>
-          </div>
-          <form onSubmit={handleLogin} className="space-y-3.5">
-            <div>
-              <label className="block text-xs font-semibold text-[#171717] mb-1">
-                User ID or Registered Email *
-              </label>
-              <input
-                type="text"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="rahul.sharma@example.com or anupama"
-                className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#171717] mb-1">
-                Password / Member ID (Optional for Donors)
-              </label>
-              <input
-                type="password"
-                value={loginMemberId}
-                onChange={(e) => setLoginMemberId(e.target.value)}
-                placeholder="Enter password or Member ID"
-                className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
-              />
-            </div>
-            {loginError && <p className="text-xs text-[#B52C2C]">{loginError}</p>}
-            <button
-              type="submit"
-              className="w-full bg-[#B52C2C] hover:bg-[#992222] text-white font-semibold py-2.5 rounded-lg text-sm cursor-pointer"
-            >
-              Sign In to Portal
-            </button>
-          </form>
+
+          {forgotMode ? (
+            <ForgotPasswordFlow
+              initialIdentifier={loginEmail}
+              onBackToLogin={() => {
+                setForgotMode(false);
+                setLoginError("");
+              }}
+            />
+          ) : (
+            <>
+              <div className="text-center space-y-1">
+                <h1 className="text-xl font-extrabold text-[#171717]">
+                  Member &amp; Donor Portal
+                </h1>
+                <p className="text-xs text-[#666666]">
+                  Access your 80G tax receipts, membership ID, and digital certificate.
+                </p>
+              </div>
+              <form onSubmit={handleLogin} className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#171717] mb-1">
+                    User ID or Registered Email *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="rahul.sharma@example.com or anupama"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-[#171717]">
+                      Password / Member ID (Optional for Donors)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setForgotMode(true)}
+                      className="text-xs font-semibold text-[#B52C2C] hover:underline cursor-pointer"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      value={loginMemberId}
+                      onChange={(e) => setLoginMemberId(e.target.value)}
+                      placeholder="Enter password or Member ID"
+                      className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#666666] cursor-pointer"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+                {loginError && <p className="text-xs text-[#B52C2C]">{loginError}</p>}
+                <button
+                  type="submit"
+                  className="w-full bg-[#B52C2C] hover:bg-[#992222] text-white font-semibold py-2.5 rounded-lg text-sm cursor-pointer"
+                >
+                  Sign In to Portal
+                </button>
+              </form>
+            </>
+          )}
+
           <div className="text-center text-xs text-[#666666] pt-2 border-t border-[#E5E5E5]">
             <Link to="/" className="text-[#B52C2C] font-semibold hover:underline">
               ← Return to Public Website
@@ -461,6 +522,50 @@ Eligible for 50% tax deduction under Section 80G (Reg #10225326).
                 </div>
               </div>
             </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setProfilePwdMsg("");
+                const res = await apiFetch("/api/auth/member/change-password", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ newPassword: profilePwd }),
+                });
+                const json = await res.json();
+                setProfilePwdMsg(
+                  res.ok
+                    ? json.message || "Password updated."
+                    : json.error || "Could not update password."
+                );
+                if (res.ok) setProfilePwd("");
+              }}
+              className="pt-4 mt-4 border-t border-[#E5E5E5] max-w-sm space-y-2.5"
+            >
+              <label className="block text-xs font-bold text-[#171717]">
+                Set or Update Portal Password
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  minLength={8}
+                  required
+                  value={profilePwd}
+                  onChange={(e) => setProfilePwd(e.target.value)}
+                  placeholder="Min 8 characters"
+                  className="flex-1 border border-[#E5E5E5] rounded-lg px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="bg-[#B52C2C] hover:bg-[#992222] text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer"
+                >
+                  Save Password
+                </button>
+              </div>
+              {profilePwdMsg && (
+                <p className="text-xs font-medium text-[#650F13]">{profilePwdMsg}</p>
+              )}
+            </form>
           </div>
         )}
       </main>

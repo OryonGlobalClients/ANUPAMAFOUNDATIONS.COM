@@ -5,6 +5,28 @@ import type { NextFunction, Request, Response } from "express";
 export const ADMIN_COOKIE_NAME = "anupama_admin_session";
 export const MEMBER_COOKIE_NAME = "anupama_member_session";
 
+/**
+ * Computes session cookie attributes compatible with both local HTTP dev
+ * and cross-origin HTTPS deployments (Vercel frontend -> Render backend).
+ */
+export function getSessionCookieOptions(req: Request) {
+  const forwardedProto = String(req.headers["x-forwarded-proto"] || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const isHttps =
+    req.secure ||
+    forwardedProto === "https" ||
+    process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    sameSite: (isHttps ? "none" : "lax") as "none" | "lax",
+    secure: isHttps,
+    path: "/",
+  };
+}
+
 function getJwtSecret(): Uint8Array {
   const secret =
     process.env.JWT_SECRET ||
@@ -23,6 +45,12 @@ export interface MemberSessionPayload {
   email: string;
   name: string;
   memberId?: string;
+}
+
+export interface PasswordResetTokenPayload {
+  email: string;
+  accountType: "admin" | "member";
+  purpose: "password_reset";
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -93,6 +121,39 @@ export async function getMemberFromRequest(req: Request): Promise<MemberSessionP
   const token = req.cookies?.[MEMBER_COOKIE_NAME];
   if (!token) return null;
   return verifyMemberToken(token);
+}
+
+export async function createPasswordResetToken(payload: {
+  email: string;
+  accountType: "admin" | "member";
+}): Promise<string> {
+  return new SignJWT({ ...payload, purpose: "password_reset" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("10m")
+    .sign(getJwtSecret());
+}
+
+export async function verifyPasswordResetToken(
+  token: string
+): Promise<PasswordResetTokenPayload | null> {
+  try {
+    const { payload } = await jwtVerify(token, getJwtSecret());
+    if (
+      payload.purpose !== "password_reset" ||
+      !payload.email ||
+      (payload.accountType !== "admin" && payload.accountType !== "member")
+    ) {
+      return null;
+    }
+    return {
+      email: String(payload.email),
+      accountType: payload.accountType,
+      purpose: "password_reset",
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function requireAdmin(

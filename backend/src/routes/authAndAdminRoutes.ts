@@ -1,18 +1,26 @@
+import crypto from "crypto";
 import { Router } from "express";
 import {
   ADMIN_COOKIE_NAME,
   MEMBER_COOKIE_NAME,
   createAdminToken,
   createMemberToken,
+  createPasswordResetToken,
   getAdminFromRequest,
   getMemberFromRequest,
+  getSessionCookieOptions,
   hashPassword,
   requireAdmin,
   verifyPassword,
+  verifyPasswordResetToken,
 } from "../lib/auth.js";
 import { isMongoConfigured } from "../lib/db.js";
 import {
+  consumeAllResetOtps,
   ensureMongoSeeded,
+  findAccountForReset,
+  getLocalAdminPasswordHash,
+  getMemberPasswordHash,
   getSettings,
   listBlogs,
   listCampaigns,
@@ -26,7 +34,11 @@ import {
   listNewsletter,
   listTransactions,
   listVolunteers,
+  savePasswordResetOtp,
+  updateAccountPassword,
+  verifyPasswordResetOtp,
 } from "../lib/repository.js";
+import { isSmtpConfigured, sendPasswordResetOtpEmail } from "../lib/mailer.js";
 import { AdminUser } from "../models/index.js";
 
 export const authAndAdminRouter = Router();
@@ -48,10 +60,13 @@ authAndAdminRouter.post("/auth/admin/login", async (req, res) => {
       await ensureMongoSeeded();
       const emailCandidates =
         normalizedId === "anupama" ? [normalizedId, expectedEmail] : [normalizedId];
-      const user = await AdminUser.findOne({
+      let user = await AdminUser.findOne({
         email: { $in: emailCandidates },
         active: true,
       }).lean();
+      if (!user && normalizedId === "anupama") {
+        user = await AdminUser.findOne({ active: true }).sort({ createdAt: 1 }).lean();
+      }
       if (!user) {
         res.status(401).json({ error: "Invalid admin credentials." });
         return;
@@ -75,9 +90,7 @@ authAndAdminRouter.post("/auth/admin/login", async (req, res) => {
         role: typedUser.role,
       });
       res.cookie(ADMIN_COOKIE_NAME, token, {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
+        ...getSessionCookieOptions(req),
         maxAge: 60 * 60 * 24 * 7 * 1000,
       });
       res.json({ user: { name: typedUser.name, email: typedUser.email, role: typedUser.role } });
@@ -85,7 +98,8 @@ authAndAdminRouter.post("/auth/admin/login", async (req, res) => {
     }
 
     const expectedPassword = process.env.ADMIN_SEED_PASSWORD || "anupama@2026";
-    const expectedHash = await hashPassword(expectedPassword);
+    const storedHash = await getLocalAdminPasswordHash();
+    const expectedHash = storedHash || (await hashPassword(expectedPassword));
     const idMatches = normalizedId === "anupama" || normalizedId === expectedEmail;
     const valid = idMatches && (await verifyPassword(String(password), expectedHash));
 
@@ -101,9 +115,7 @@ authAndAdminRouter.post("/auth/admin/login", async (req, res) => {
       role: "super_admin",
     });
     res.cookie(ADMIN_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
+      ...getSessionCookieOptions(req),
       maxAge: 60 * 60 * 24 * 7 * 1000,
     });
     res.json({ user: { name: "Ananya Mishra", email: expectedEmail, role: "super_admin" } });
@@ -121,8 +133,8 @@ authAndAdminRouter.get("/auth/admin/me", async (req, res) => {
   res.json({ authenticated: true, user: session });
 });
 
-authAndAdminRouter.post("/auth/admin/me", (_req, res) => {
-  res.clearCookie(ADMIN_COOKIE_NAME, { path: "/" });
+authAndAdminRouter.post("/auth/admin/me", (req, res) => {
+  res.clearCookie(ADMIN_COOKIE_NAME, getSessionCookieOptions(req));
   res.json({ success: true });
 });
 
@@ -155,14 +167,30 @@ authAndAdminRouter.post("/auth/member", async (req, res) => {
     return;
   }
   const normalized = String(email).trim().toLowerCase();
-  const [memberships, donations] = await Promise.all([
+  const [memberships, donations, savedPasswordHash] = await Promise.all([
     listMemberships(),
     listDonations(),
+    getMemberPasswordHash(normalized),
   ]);
+
+  if (savedPasswordHash) {
+    const validPassword = memberId
+      ? await verifyPassword(String(memberId), savedPasswordHash)
+      : false;
+    if (!validPassword) {
+      res.status(401).json({
+        error: "Invalid password. Use Forgot Password below to reset your password.",
+      });
+      return;
+    }
+  }
+
   const matchedMember = memberships.find(
     (m) =>
       m.email.toLowerCase() === normalized &&
-      (!memberId || m.memberId.toLowerCase() === String(memberId).trim().toLowerCase())
+      (savedPasswordHash ||
+        !memberId ||
+        m.memberId.toLowerCase() === String(memberId).trim().toLowerCase())
   );
   const matchedDonation = donations.find((d) => d.email.toLowerCase() === normalized);
   if (!matchedMember && !matchedDonation) {
@@ -176,16 +204,183 @@ authAndAdminRouter.post("/auth/member", async (req, res) => {
     memberId: matchedMember?.memberId,
   });
   res.cookie(MEMBER_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
+    ...getSessionCookieOptions(req),
     maxAge: 60 * 60 * 24 * 7 * 1000,
   });
   res.json({ user: { email: normalized, name, memberId: matchedMember?.memberId } });
 });
 
-authAndAdminRouter.delete("/auth/member", (_req, res) => {
-  res.clearCookie(MEMBER_COOKIE_NAME, { path: "/" });
+function maskEmailAddress(email: string): string {
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return email;
+  const visible = local.slice(0, 2);
+  return `${visible}${"*".repeat(Math.max(2, local.length - 2))}@${domain}`;
+}
+
+authAndAdminRouter.post("/auth/forgot-password", async (req, res) => {
+  try {
+    const identifier = String(req.body.identifier || req.body.email || "").trim();
+    if (!identifier) {
+      res.status(400).json({ error: "Please enter your User ID or registered email." });
+      return;
+    }
+
+    const account = await findAccountForReset(identifier);
+    if (!account) {
+      res.status(404).json({
+        error: "No registered Admin, Member, or Donor account found for that email/ID.",
+      });
+      return;
+    }
+
+    if (!isSmtpConfigured()) {
+      res.status(503).json({
+        error:
+          "Email service (SMTP) is not configured yet on the server. Add SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASS in backend/.env to send password reset OTP emails.",
+        code: "SMTP_NOT_CONFIGURED",
+      });
+      return;
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000));
+    const otpHash = await hashPassword(otp);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await savePasswordResetOtp({
+      email: account.email,
+      accountType: account.accountType,
+      otpHash,
+      expiresAt,
+    });
+
+    await sendPasswordResetOtpEmail({
+      to: account.email,
+      name: account.name,
+      otp,
+      accountType: account.accountType,
+    });
+
+    res.json({
+      sent: true,
+      maskedEmail: maskEmailAddress(account.email),
+      accountType: account.accountType,
+      expiresInMinutes: 10,
+    });
+  } catch (err) {
+    console.error("Forgot password error:", err);
+    res.status(500).json({ error: "Failed to send password reset email. Check SMTP settings." });
+  }
+});
+
+authAndAdminRouter.post("/auth/verify-reset-otp", async (req, res) => {
+  try {
+    const identifier = String(req.body.identifier || req.body.email || "").trim();
+    const otp = String(req.body.otp || "").trim();
+    if (!identifier || !/^\d{6}$/.test(otp)) {
+      res.status(400).json({ error: "Please enter a valid 6-digit verification code." });
+      return;
+    }
+
+    const account = await findAccountForReset(identifier);
+    if (!account) {
+      res.status(404).json({ error: "Account not found." });
+      return;
+    }
+
+    const check = await verifyPasswordResetOtp({
+      email: account.email,
+      accountType: account.accountType,
+      otp,
+      consume: false,
+    });
+    if (!check.ok) {
+      res.status(400).json({ error: check.error || "Invalid verification code." });
+      return;
+    }
+
+    const resetToken = await createPasswordResetToken({
+      email: account.email,
+      accountType: account.accountType,
+    });
+
+    res.json({ verified: true, resetToken, accountType: account.accountType });
+  } catch {
+    res.status(500).json({ error: "OTP verification failed." });
+  }
+});
+
+authAndAdminRouter.post("/auth/reset-password", async (req, res) => {
+  try {
+    const resetToken = String(req.body.resetToken || "").trim();
+    const newPassword = String(req.body.newPassword || "");
+
+    if (!resetToken) {
+      res.status(400).json({ error: "Reset session expired. Please restart password reset." });
+      return;
+    }
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: "New password must be at least 8 characters long." });
+      return;
+    }
+
+    const payload = await verifyPasswordResetToken(resetToken);
+    if (!payload) {
+      res.status(401).json({
+        error: "Reset session is invalid or expired. Please request a new OTP.",
+      });
+      return;
+    }
+
+    const passwordHash = await hashPassword(newPassword);
+    const updated = await updateAccountPassword({
+      email: payload.email,
+      accountType: payload.accountType,
+      passwordHash,
+    });
+
+    if (!updated) {
+      res.status(404).json({ error: "Account could not be updated." });
+      return;
+    }
+
+    await consumeAllResetOtps(payload.email, payload.accountType);
+
+    res.json({
+      success: true,
+      accountType: payload.accountType,
+      message: "Password updated successfully. You can now sign in with your new password.",
+    });
+  } catch {
+    res.status(500).json({ error: "Failed to reset password." });
+  }
+});
+
+authAndAdminRouter.post("/auth/member/change-password", async (req, res) => {
+  try {
+    const session = await getMemberFromRequest(req);
+    if (!session) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    const newPassword = String(req.body.newPassword || "");
+    if (newPassword.length < 8) {
+      res.status(400).json({ error: "Password must be at least 8 characters long." });
+      return;
+    }
+    const passwordHash = await hashPassword(newPassword);
+    await updateAccountPassword({
+      email: session.email,
+      accountType: "member",
+      passwordHash,
+    });
+    res.json({ success: true, message: "Portal password saved successfully." });
+  } catch {
+    res.status(500).json({ error: "Failed to update password." });
+  }
+});
+
+authAndAdminRouter.delete("/auth/member", (req, res) => {
+  res.clearCookie(MEMBER_COOKIE_NAME, getSessionCookieOptions(req));
   res.json({ success: true });
 });
 

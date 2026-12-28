@@ -2,6 +2,25 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 export const ADMIN_COOKIE_NAME = "anupama_admin_session";
 export const MEMBER_COOKIE_NAME = "anupama_member_session";
+/**
+ * Computes session cookie attributes compatible with both local HTTP dev
+ * and cross-origin HTTPS deployments (Vercel frontend -> Render backend).
+ */
+export function getSessionCookieOptions(req) {
+    const forwardedProto = String(req.headers["x-forwarded-proto"] || "")
+        .split(",")[0]
+        .trim()
+        .toLowerCase();
+    const isHttps = req.secure ||
+        forwardedProto === "https" ||
+        process.env.NODE_ENV === "production";
+    return {
+        httpOnly: true,
+        sameSite: (isHttps ? "none" : "lax"),
+        secure: isHttps,
+        path: "/",
+    };
+}
 function getJwtSecret() {
     const secret = process.env.JWT_SECRET ||
         "anupama-foundation-dev-secret-change-in-production-2026";
@@ -69,6 +88,31 @@ export async function getMemberFromRequest(req) {
     if (!token)
         return null;
     return verifyMemberToken(token);
+}
+export async function createPasswordResetToken(payload) {
+    return new SignJWT({ ...payload, purpose: "password_reset" })
+        .setProtectedHeader({ alg: "HS256" })
+        .setIssuedAt()
+        .setExpirationTime("10m")
+        .sign(getJwtSecret());
+}
+export async function verifyPasswordResetToken(token) {
+    try {
+        const { payload } = await jwtVerify(token, getJwtSecret());
+        if (payload.purpose !== "password_reset" ||
+            !payload.email ||
+            (payload.accountType !== "admin" && payload.accountType !== "member")) {
+            return null;
+        }
+        return {
+            email: String(payload.email),
+            accountType: payload.accountType,
+            purpose: "password_reset",
+        };
+    }
+    catch {
+        return null;
+    }
 }
 export function requireAdmin(allowedRoles = ["super_admin", "editor", "viewer"]) {
     return async (req, res, next) => {

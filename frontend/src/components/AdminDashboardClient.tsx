@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   CreditCard,
   Download,
+  Eye,
+  EyeOff,
   FileText,
   Image as ImageIcon,
   IndianRupee,
@@ -28,6 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { ForgotPasswordFlow } from "./ForgotPasswordFlow";
 import type {
   BlogItem,
   CampaignItem,
@@ -140,6 +143,8 @@ export function AdminDashboardClient() {
   // Login State
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -273,55 +278,90 @@ export function AdminDashboardClient() {
         <div className="bg-white rounded-2xl border border-[#E5E5E5] shadow-md max-w-md w-full p-8 space-y-6">
           <div className="flex flex-col items-center text-center space-y-2">
             <BrandLogo subtitle="MANAGEMENT SYSTEM" />
-            <h1 className="text-xl font-extrabold text-[#171717] pt-2">
-              Admin Portal Sign In
-            </h1>
-            <p className="text-xs text-[#666666]">
-              Role-based protected console for Anupama Foundation staff.
-            </p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-[#171717] mb-1">
-                Admin ID or Email
-              </label>
-              <input
-                type="text"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="anupama or admin@anupamafoundation.org"
-                className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#171717] mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
-              />
-            </div>
+          {forgotMode ? (
+            <ForgotPasswordFlow
+              initialIdentifier={email}
+              title="Reset Admin Password"
+              onBackToLogin={() => {
+                setForgotMode(false);
+                setLoginError("");
+              }}
+            />
+          ) : (
+            <>
+              <div className="text-center space-y-1">
+                <h1 className="text-xl font-extrabold text-[#171717]">
+                  Admin Portal Sign In
+                </h1>
+                <p className="text-xs text-[#666666]">
+                  Role-based protected console for Anupama Foundation staff.
+                </p>
+              </div>
 
-            {loginError && (
-              <p className="text-xs font-semibold text-[#B52C2C]">{loginError}</p>
-            )}
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#171717] mb-1">
+                    Admin ID or Email
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="anupama or admin@anupamafoundation.org"
+                    className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-[#171717]">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setForgotMode(true)}
+                      className="text-xs font-semibold text-[#B52C2C] hover:underline cursor-pointer"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="w-full border border-[#E5E5E5] rounded-lg px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#B52C2C]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#666666] cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
 
-            <button
-              type="submit"
-              disabled={loggingIn}
-              className="w-full bg-[#B52C2C] hover:bg-[#992222] text-white font-semibold py-2.5 rounded-lg text-sm flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Lock className="w-4 h-4" />
-              {loggingIn ? "Signing In..." : "Sign In Securely"}
-            </button>
-          </form>
+                {loginError && (
+                  <p className="text-xs font-semibold text-[#B52C2C]">{loginError}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loggingIn}
+                  className="w-full bg-[#B52C2C] hover:bg-[#992222] text-white font-semibold py-2.5 rounded-lg text-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Lock className="w-4 h-4" />
+                  {loggingIn ? "Signing In..." : "Sign In Securely"}
+                </button>
+              </form>
+            </>
+          )}
 
           <div className="text-center text-xs text-[#666666] border-t border-[#E5E5E5] pt-4">
             <Link to="/" className="text-[#B52C2C] font-semibold hover:underline">

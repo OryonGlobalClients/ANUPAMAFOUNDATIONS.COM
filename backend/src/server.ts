@@ -19,31 +19,54 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT || 5000);
-const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 
-const allowedOrigins = [
-  FRONTEND_URL,
+function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/+$/, "");
+}
+
+const envOrigins = [process.env.FRONTEND_URL, process.env.CORS_ORIGINS]
+  .filter(Boolean)
+  .flatMap((value) => String(value).split(","))
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = new Set<string>([
+  ...envOrigins,
   "https://anupamafoundations.com",
   "https://www.anupamafoundations.com",
   "http://anupamafoundations.com",
   "http://www.anupamafoundations.com",
+  "https://anupamafoundations-com.vercel.app",
   "http://localhost:5173",
+  "http://127.0.0.1:5173",
   "http://localhost:4173",
-];
+  "http://127.0.0.1:4173",
+]);
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(null, true);
-      }
-    },
-    credentials: true,
-  })
-);
+function isOriginAllowed(origin: string): boolean {
+  const normalized = normalizeOrigin(origin);
+  if (allowedOrigins.has(normalized)) return true;
+  return /^https:\/\/anupamafoundations(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalized);
+}
+
+const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || isOriginAllowed(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(null, false);
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 app.use(cookieParser());
 
 // Raw body handler specifically for Razorpay Webhook HMAC verification

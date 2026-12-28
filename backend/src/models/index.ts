@@ -264,4 +264,28 @@ export const ContactEnquiry =
 export const CsrInquiry = models.CsrInquiry || model("CsrInquiry", CsrInquirySchema);
 export const WebsiteSettings =
   models.WebsiteSettings || model("WebsiteSettings", WebsiteSettingsSchema);
+const MemberCredentialSchema = new Schema(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    passwordHash: { type: String, required: true },
+  },
+  { timestamps: true }
+);
+
+const PasswordResetOtpSchema = new Schema(
+  {
+    email: { type: String, required: true, lowercase: true, trim: true },
+    accountType: { type: String, enum: ["admin", "member"], required: true },
+    otpHash: { type: String, required: true },
+    expiresAt: { type: Date, required: true },
+    attempts: { type: Number, default: 0 },
+    used: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+export const MemberCredential =
+  models.MemberCredential || model("MemberCredential", MemberCredentialSchema);
+export const PasswordResetOtp =
+  models.PasswordResetOtp || model("PasswordResetOtp", PasswordResetOtpSchema);
 export { mongoose };

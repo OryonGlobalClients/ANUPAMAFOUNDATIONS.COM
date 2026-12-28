@@ -12,8 +12,10 @@ import {
   Event,
   EventRegistration,
   GalleryItem,
+  MemberCredential,
   Membership,
   NewsletterSubscriber,
+  PasswordResetOtp,
   PaymentTransaction,
   Volunteer,
   WebsiteSettings,
@@ -42,7 +44,21 @@ import {
   type VolunteerRecord,
   type WebsiteSettingsData,
 } from "./seed-data.js";
-import { hashPassword } from "./auth.js";
+import { hashPassword, verifyPassword } from "./auth.js";
+
+interface LocalMemberCredential {
+  email: string;
+  passwordHash: string;
+}
+
+interface LocalResetOtp {
+  email: string;
+  accountType: "admin" | "member";
+  otpHash: string;
+  expiresAt: string;
+  attempts: number;
+  used: boolean;
+}
 
 interface LocalStore {
   events: EventItem[];
@@ -58,6 +74,9 @@ interface LocalStore {
   csrInquiries: CsrInquiryRecord[];
   transactions: PaymentTransactionRecord[];
   settings: WebsiteSettingsData;
+  adminPasswordHash?: string;
+  memberCredentials?: LocalMemberCredential[];
+  passwordResetOtps?: LocalResetOtp[];
 }
 
 const LOCAL_DIR = path.join(process.cwd(), ".local-data");
@@ -876,4 +895,251 @@ export async function updateSettings(
   store.settings = { ...store.settings, ...patch };
   await writeLocalStore(store);
   return store.settings;
+}
+
+/* ---------------- PASSWORD RESET & CREDENTIALS ---------------- */
+export async function findAccountForReset(identifier: string): Promise<{
+  email: string;
+  name: string;
+  accountType: "admin" | "member";
+} | null> {
+  const normalized = identifier.trim().toLowerCase();
+  if (!normalized) return null;
+
+  const expectedAdminEmail = (
+    process.env.ADMIN_SEED_EMAIL || "admin@anupamafoundation.org"
+  ).toLowerCase();
+
+  if (isMongoConfigured()) {
+    await ensureMongoSeeded();
+    const adminCandidates =
+      normalized === "anupama" ? [normalized, expectedAdminEmail] : [normalized];
+    let admin = (await AdminUser.findOne({
+      email: { $in: adminCandidates },
+      active: true,
+    }).lean()) as { email: string; name: string } | null;
+
+    if (!admin && normalized === "anupama") {
+      admin = (await AdminUser.findOne({ active: true }).sort({ createdAt: 1 }).lean()) as {
+        email: string;
+        name: string;
+      } | null;
+    }
+
+    if (admin) {
+      return { email: admin.email, name: admin.name, accountType: "admin" };
+    }
+
+    const member = (await Membership.findOne({ email: normalized }).lean()) as {
+      email: string;
+      fullName: string;
+    } | null;
+    if (member) {
+      return { email: member.email, name: member.fullName, accountType: "member" };
+    }
+
+    const donation = (await Donation.findOne({ email: normalized }).lean()) as {
+      email: string;
+      donorName: string;
+    } | null;
+    if (donation) {
+      return { email: donation.email, name: donation.donorName, accountType: "member" };
+    }
+
+    return null;
+  }
+
+  if (normalized === "anupama" || normalized === expectedAdminEmail) {
+    return { email: expectedAdminEmail, name: "Ananya Mishra", accountType: "admin" };
+  }
+
+  const store = await readLocalStore();
+  const member = store.memberships.find((m) => m.email.toLowerCase() === normalized);
+  if (member) {
+    return { email: member.email, name: member.fullName, accountType: "member" };
+  }
+  const donation = store.donations.find((d) => d.email.toLowerCase() === normalized);
+  if (donation) {
+    return { email: donation.email, name: donation.donorName, accountType: "member" };
+  }
+  return null;
+}
+
+export async function savePasswordResetOtp(input: {
+  email: string;
+  accountType: "admin" | "member";
+  otpHash: string;
+  expiresAt: Date;
+}): Promise<void> {
+  const email = input.email.trim().toLowerCase();
+  if (isMongoConfigured()) {
+    await ensureMongoSeeded();
+    await PasswordResetOtp.deleteMany({ email, accountType: input.accountType });
+    await PasswordResetOtp.create({
+      email,
+      accountType: input.accountType,
+      otpHash: input.otpHash,
+      expiresAt: input.expiresAt,
+      attempts: 0,
+      used: false,
+    });
+    return;
+  }
+  const store = await readLocalStore();
+  store.passwordResetOtps = (store.passwordResetOtps || []).filter(
+    (o) => !(o.email === email && o.accountType === input.accountType)
+  );
+  store.passwordResetOtps.push({
+    email,
+    accountType: input.accountType,
+    otpHash: input.otpHash,
+    expiresAt: input.expiresAt.toISOString(),
+    attempts: 0,
+    used: false,
+  });
+  await writeLocalStore(store);
+}
+
+export async function verifyPasswordResetOtp(input: {
+  email: string;
+  accountType: "admin" | "member";
+  otp: string;
+  consume?: boolean;
+}): Promise<{ ok: boolean; error?: string }> {
+  const email = input.email.trim().toLowerCase();
+  if (isMongoConfigured()) {
+    await ensureMongoSeeded();
+    const record = await PasswordResetOtp.findOne({
+      email,
+      accountType: input.accountType,
+      used: false,
+    });
+    if (!record) {
+      return { ok: false, error: "No active reset code found. Please request a new OTP." };
+    }
+    if (record.expiresAt.getTime() < Date.now()) {
+      return { ok: false, error: "Verification code has expired. Please request a new OTP." };
+    }
+    if (record.attempts >= 5) {
+      return { ok: false, error: "Too many failed attempts. Please request a new OTP." };
+    }
+    const matched = await verifyPassword(input.otp.trim(), record.otpHash);
+    if (!matched) {
+      record.attempts += 1;
+      await record.save();
+      return { ok: false, error: "Invalid verification code. Please check and try again." };
+    }
+    if (input.consume) {
+      record.used = true;
+      await record.save();
+    }
+    return { ok: true };
+  }
+
+  const store = await readLocalStore();
+  const list = store.passwordResetOtps || [];
+  const idx = list.findIndex(
+    (o) => o.email === email && o.accountType === input.accountType && !o.used
+  );
+  if (idx === -1) {
+    return { ok: false, error: "No active reset code found. Please request a new OTP." };
+  }
+  const rec = list[idx];
+  if (new Date(rec.expiresAt).getTime() < Date.now()) {
+    return { ok: false, error: "Verification code has expired. Please request a new OTP." };
+  }
+  if (rec.attempts >= 5) {
+    return { ok: false, error: "Too many failed attempts. Please request a new OTP." };
+  }
+  const matched = await verifyPassword(input.otp.trim(), rec.otpHash);
+  if (!matched) {
+    rec.attempts += 1;
+    await writeLocalStore(store);
+    return { ok: false, error: "Invalid verification code. Please check and try again." };
+  }
+  if (input.consume) {
+    rec.used = true;
+    await writeLocalStore(store);
+  }
+  return { ok: true };
+}
+
+export async function consumeAllResetOtps(
+  email: string,
+  accountType: "admin" | "member"
+): Promise<void> {
+  const normalized = email.trim().toLowerCase();
+  if (isMongoConfigured()) {
+    await ensureMongoSeeded();
+    await PasswordResetOtp.updateMany(
+      { email: normalized, accountType },
+      { $set: { used: true } }
+    );
+    return;
+  }
+  const store = await readLocalStore();
+  (store.passwordResetOtps || []).forEach((o) => {
+    if (o.email === normalized && o.accountType === accountType) o.used = true;
+  });
+  await writeLocalStore(store);
+}
+
+export async function updateAccountPassword(input: {
+  email: string;
+  accountType: "admin" | "member";
+  passwordHash: string;
+}): Promise<boolean> {
+  const email = input.email.trim().toLowerCase();
+  if (isMongoConfigured()) {
+    await ensureMongoSeeded();
+    if (input.accountType === "admin") {
+      const updated = await AdminUser.findOneAndUpdate(
+        { email, active: true },
+        { $set: { passwordHash: input.passwordHash } }
+      );
+      return Boolean(updated);
+    }
+    await MemberCredential.findOneAndUpdate(
+      { email },
+      { $set: { email, passwordHash: input.passwordHash } },
+      { upsert: true }
+    );
+    return true;
+  }
+
+  const store = await readLocalStore();
+  if (input.accountType === "admin") {
+    store.adminPasswordHash = input.passwordHash;
+    await writeLocalStore(store);
+    return true;
+  }
+  const creds = store.memberCredentials || [];
+  const idx = creds.findIndex((c) => c.email === email);
+  if (idx === -1) {
+    creds.push({ email, passwordHash: input.passwordHash });
+  } else {
+    creds[idx].passwordHash = input.passwordHash;
+  }
+  store.memberCredentials = creds;
+  await writeLocalStore(store);
+  return true;
+}
+
+export async function getMemberPasswordHash(email: string): Promise<string | null> {
+  const normalized = email.trim().toLowerCase();
+  if (isMongoConfigured()) {
+    await ensureMongoSeeded();
+    const doc = (await MemberCredential.findOne({ email: normalized }).lean()) as {
+      passwordHash?: string;
+    } | null;
+    return doc?.passwordHash || null;
+  }
+  const store = await readLocalStore();
+  const found = (store.memberCredentials || []).find((c) => c.email === normalized);
+  return found?.passwordHash || null;
+}
+
+export async function getLocalAdminPasswordHash(): Promise<string | null> {
+  const store = await readLocalStore();
+  return store.adminPasswordHash || null;
 }
