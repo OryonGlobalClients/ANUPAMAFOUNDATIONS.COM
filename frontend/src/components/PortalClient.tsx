@@ -78,56 +78,23 @@ export function PortalClient() {
     const trimmedId = loginEmail.trim();
     const trimmedSecret = loginMemberId.trim();
 
-    // If user enters Admin ID ("anupama") with a password, authenticate as Admin
-    if (
-      trimmedSecret &&
-      !trimmedSecret.toUpperCase().startsWith("AF-MEM-") &&
-      !trimmedId.includes("@")
-    ) {
-      const adminRes = await apiFetch("/api/auth/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: trimmedId, password: trimmedSecret }),
-      });
-      const adminData = await adminRes.json();
-      if (!adminRes.ok) {
-        setLoginError(adminData.error || "Invalid admin credentials.");
-        return;
-      }
-      if (adminData.token) setAuthToken("admin", adminData.token);
-      navigate("/admin");
-      return;
-    }
-
-    const res = await apiFetch("/api/auth/member", {
+    const res = await apiFetch("/api/auth/portal/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: trimmedId, memberId: trimmedSecret }),
     });
     const data = await res.json();
     if (!res.ok) {
-      if (
-        res.status === 404 &&
-        trimmedSecret &&
-        !trimmedSecret.toUpperCase().startsWith("AF-MEM-")
-      ) {
-        const adminRes = await apiFetch("/api/auth/admin/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identifier: trimmedId, password: trimmedSecret }),
-        });
-        const adminData = await adminRes.json().catch(() => ({}));
-        if (adminRes.ok) {
-          if (adminData.token) setAuthToken("admin", adminData.token);
-          navigate("/admin");
-          return;
-        }
-      }
       setLoginError(data.error || "Sign-in failed.");
-    } else {
-      if (data.token) setAuthToken("member", data.token);
-      await loadSession();
+      return;
     }
+    if (data.accountType === "admin") {
+      if (data.token) setAuthToken("admin", data.token);
+      navigate("/admin");
+      return;
+    }
+    if (data.token) setAuthToken("member", data.token);
+    await loadSession();
   }
 
   async function handleLogout() {
@@ -304,16 +271,24 @@ Eligible for 50% tax deduction under Section 80G (Reg #10225326).
           <Link to="/">
             <BrandLogo />
           </Link>
-          <div className="flex items-center gap-3">
-            <span className="text-xs sm:text-sm font-semibold text-[#171717]">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <span className="text-xs sm:text-sm font-semibold text-[#171717] hidden sm:inline">
               {user.name}
             </span>
             <Link
               to="/donate"
-              className="bg-[#B52C2C] text-white text-xs font-semibold px-4 py-2 rounded-lg"
+              className="bg-[#B52C2C] hover:bg-[#992222] text-white text-xs font-semibold px-3.5 sm:px-4 py-2 rounded-lg"
             >
               Donate Now
             </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 bg-[#FCE4E4]/75 hover:bg-[#FCE4E4] text-[#B52C2C] border border-[#F3C4C4] text-xs font-bold px-3 py-2 rounded-lg transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
+            </button>
           </div>
         </div>
 
@@ -575,6 +550,20 @@ Eligible for 50% tax deduction under Section 80G (Reg #10225326).
                 <p className="text-xs font-medium text-[#650F13]">{profilePwdMsg}</p>
               )}
             </form>
+
+            <div className="pt-4 mt-4 border-t border-[#E5E5E5] flex items-center justify-between">
+              <span className="text-xs text-[#666666]">
+                Finished reviewing your receipts and certificates?
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 bg-[#FCE4E4] hover:bg-[#FAD2D2] text-[#B52C2C] text-xs font-bold px-4 py-2 rounded-lg cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Logout
+              </button>
+            </div>
           </div>
         )}
       </main>

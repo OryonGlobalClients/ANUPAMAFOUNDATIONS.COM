@@ -501,6 +501,15 @@ export function AdminDashboardClient() {
               <div className="text-xs font-bold text-[#171717]">{data.session.name}</div>
               <div className="text-[10px] text-[#666666] uppercase">{data.session.role}</div>
             </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 bg-[#FCE4E4]/75 hover:bg-[#FCE4E4] text-[#B52C2C] border border-[#F3C4C4] text-xs font-bold px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+              title="Logout of Admin Console"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
+            </button>
           </div>
         </header>
 
