@@ -111,14 +111,21 @@ export async function verifyMemberToken(token: string): Promise<MemberSessionPay
   }
 }
 
+function extractBearerToken(req: Request): string | undefined {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return undefined;
+  const token = authHeader.slice(7).trim();
+  return token || undefined;
+}
+
 export async function getAdminFromRequest(req: Request): Promise<AdminSessionPayload | null> {
-  const token = req.cookies?.[ADMIN_COOKIE_NAME];
+  const token = req.cookies?.[ADMIN_COOKIE_NAME] || extractBearerToken(req);
   if (!token) return null;
   return verifyAdminToken(token);
 }
 
 export async function getMemberFromRequest(req: Request): Promise<MemberSessionPayload | null> {
-  const token = req.cookies?.[MEMBER_COOKIE_NAME];
+  const token = req.cookies?.[MEMBER_COOKIE_NAME] || extractBearerToken(req);
   if (!token) return null;
   return verifyMemberToken(token);
 }

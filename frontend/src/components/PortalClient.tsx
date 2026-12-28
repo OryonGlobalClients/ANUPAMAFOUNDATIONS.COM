@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, clearAuthToken, setAuthToken } from "@/lib/api";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Award,
@@ -52,9 +52,13 @@ export function PortalClient() {
       const res = await apiFetch("/api/auth/member");
       if (res.ok) {
         const data = await res.json();
-        setUser(data.user);
-        setMemberships(data.memberships || []);
-        setDonations(data.donations || []);
+        if (data.authenticated && data.user) {
+          setUser(data.user);
+          setMemberships(data.memberships || []);
+          setDonations(data.donations || []);
+        } else {
+          setUser(null);
+        }
       } else {
         setUser(null);
       }
@@ -90,6 +94,7 @@ export function PortalClient() {
         setLoginError(adminData.error || "Invalid admin credentials.");
         return;
       }
+      if (adminData.token) setAuthToken("admin", adminData.token);
       navigate("/admin");
       return;
     }
@@ -111,18 +116,22 @@ export function PortalClient() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ identifier: trimmedId, password: trimmedSecret }),
         });
+        const adminData = await adminRes.json().catch(() => ({}));
         if (adminRes.ok) {
+          if (adminData.token) setAuthToken("admin", adminData.token);
           navigate("/admin");
           return;
         }
       }
       setLoginError(data.error || "Sign-in failed.");
     } else {
+      if (data.token) setAuthToken("member", data.token);
       await loadSession();
     }
   }
 
   async function handleLogout() {
+    clearAuthToken("member");
     await apiFetch("/api/auth/member", { method: "DELETE" });
     setUser(null);
     setMemberships([]);

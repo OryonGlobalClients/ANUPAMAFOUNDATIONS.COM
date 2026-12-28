@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, clearAuthToken, setAuthToken } from "@/lib/api";
 import { Link } from "react-router-dom";
 import {
   Bell,
@@ -205,6 +205,16 @@ export function AdminDashboardClient() {
   const fetchOverview = useCallback(async () => {
     setLoading(true);
     try {
+      const meRes = await apiFetch("/api/auth/admin/me");
+      if (!meRes.ok) {
+        setData(null);
+        return;
+      }
+      const meJson = (await meRes.json()) as { authenticated?: boolean };
+      if (!meJson.authenticated) {
+        setData(null);
+        return;
+      }
       const res = await apiFetch("/api/admin/overview");
       if (res.ok) {
         const json = (await res.json()) as AdminOverviewData;
@@ -236,6 +246,7 @@ export function AdminDashboardClient() {
       if (!res.ok) {
         setLoginError(json.error || "Invalid credentials.");
       } else {
+        if (json.token) setAuthToken("admin", json.token);
         await fetchOverview();
       }
     } finally {
@@ -244,6 +255,7 @@ export function AdminDashboardClient() {
   }
 
   async function handleLogout() {
+    clearAuthToken("admin");
     await apiFetch("/api/auth/admin/me", { method: "POST" });
     setData(null);
   }

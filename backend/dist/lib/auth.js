@@ -77,14 +77,21 @@ export async function verifyMemberToken(token) {
         return null;
     }
 }
+function extractBearerToken(req) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer "))
+        return undefined;
+    const token = authHeader.slice(7).trim();
+    return token || undefined;
+}
 export async function getAdminFromRequest(req) {
-    const token = req.cookies?.[ADMIN_COOKIE_NAME];
+    const token = req.cookies?.[ADMIN_COOKIE_NAME] || extractBearerToken(req);
     if (!token)
         return null;
     return verifyAdminToken(token);
 }
 export async function getMemberFromRequest(req) {
-    const token = req.cookies?.[MEMBER_COOKIE_NAME];
+    const token = req.cookies?.[MEMBER_COOKIE_NAME] || extractBearerToken(req);
     if (!token)
         return null;
     return verifyMemberToken(token);

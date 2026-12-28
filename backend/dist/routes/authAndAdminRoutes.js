@@ -46,7 +46,10 @@ authAndAdminRouter.post("/auth/admin/login", async (req, res) => {
                 ...getSessionCookieOptions(req),
                 maxAge: 60 * 60 * 24 * 7 * 1000,
             });
-            res.json({ user: { name: typedUser.name, email: typedUser.email, role: typedUser.role } });
+            res.json({
+                user: { name: typedUser.name, email: typedUser.email, role: typedUser.role },
+                token,
+            });
             return;
         }
         const expectedPassword = process.env.ADMIN_SEED_PASSWORD || "anupama@2026";
@@ -68,7 +71,10 @@ authAndAdminRouter.post("/auth/admin/login", async (req, res) => {
             ...getSessionCookieOptions(req),
             maxAge: 60 * 60 * 24 * 7 * 1000,
         });
-        res.json({ user: { name: "Ananya Mishra", email: expectedEmail, role: "super_admin" } });
+        res.json({
+            user: { name: "Ananya Mishra", email: expectedEmail, role: "super_admin" },
+            token,
+        });
     }
     catch {
         res.status(500).json({ error: "Login failed" });
@@ -77,7 +83,7 @@ authAndAdminRouter.post("/auth/admin/login", async (req, res) => {
 authAndAdminRouter.get("/auth/admin/me", async (req, res) => {
     const session = await getAdminFromRequest(req);
     if (!session) {
-        res.status(401).json({ authenticated: false });
+        res.json({ authenticated: false, user: null });
         return;
     }
     res.json({ authenticated: true, user: session });
@@ -89,7 +95,7 @@ authAndAdminRouter.post("/auth/admin/me", (req, res) => {
 authAndAdminRouter.get("/auth/member", async (req, res) => {
     const session = await getMemberFromRequest(req);
     if (!session) {
-        res.status(401).json({ authenticated: false });
+        res.json({ authenticated: false, user: null, memberships: [], donations: [] });
         return;
     }
     const [memberships, donations] = await Promise.all([
@@ -145,7 +151,7 @@ authAndAdminRouter.post("/auth/member", async (req, res) => {
         ...getSessionCookieOptions(req),
         maxAge: 60 * 60 * 24 * 7 * 1000,
     });
-    res.json({ user: { email: normalized, name, memberId: matchedMember?.memberId } });
+    res.json({ user: { email: normalized, name, memberId: matchedMember?.memberId }, token });
 });
 function maskEmailAddress(email) {
     const [local, domain] = email.split("@");
