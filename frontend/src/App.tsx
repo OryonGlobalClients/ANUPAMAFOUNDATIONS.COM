@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { SmoothScroll } from "./components/SmoothScroll";
+import { BackgroundMusic } from "./components/BackgroundMusic";
 import { HomePage } from "./pages/HomePage";
 import { AboutPage } from "./pages/AboutPage";
 import { EventsPage } from "./pages/EventsPage";
@@ -25,6 +26,7 @@ export function App() {
   return (
     <BrowserRouter>
       <SmoothScroll />
+      <BackgroundMusic />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/about" element={<AboutPage />} />
